@@ -1,0 +1,415 @@
+/* FEDe Semáforo. Uses the site's own presets (Site Editor → Styles): Chromatica for display and labels,
+   Source Serif 4 for reading, FEDe brand colors. Hard offset shadows mark FEDe's verdict and clickable objects. */
+:root {
+	--fs-ink: var(--wp--preset--color--custom-gris-negro, #221f1f);
+	--fs-muted: #5e5858;
+	--fs-line: #d9d5d3;
+	--fs-bg: var(--wp--preset--color--custom-gris-blanco, #f2f2f2);
+	--fs-surface: #fff;
+	--fs-blue: var(--wp--preset--color--custom-azul, #0164cd);
+	--fs-blue-soft: #e3edf9;
+	--fs-green: var(--wp--preset--color--custom-verde, #30b767);
+	--fs-green-ink: #1b7a43;
+	--fs-green-soft: #e3f4ea;
+	--fs-yellow: var(--wp--preset--color--custom-amarillo, #ffe511);
+	--fs-yellow-ink: #6e5c00;
+	--fs-yellow-soft: #fff7cc;
+	--fs-red: var(--wp--preset--color--custom-rojo, #ff4a00);
+	--fs-red-ink: #b23300;
+	--fs-red-soft: #ffe6dc;
+	--fs-orange-soft: #ffe8d2;
+	--fs-pink-soft: #fbeaff;
+	--fs-pink-ink: #8e3ba6;
+	--fs-grey-border: #bdb8b5;
+	--fs-quote: #4a4545;
+	--fs-display: var(--wp--preset--font-family--chromatica, "Chromatica", system-ui, sans-serif);
+	--fs-body: var(--wp--preset--font-family--source-serif-4, "Source Serif 4", Georgia, serif);
+	--fs-rule: 2px solid var(--fs-ink);
+	--fs-hair: 1px solid var(--fs-line);
+}
+
+/* ---------- Sticky index ----------
+   The theme sets overflow-x: hidden on .wp-site-blocks for docs, which stops position: sticky from working.
+   On Semaforo pages only (body class added by the plugin), clip does the same job without breaking sticky.
+   Browsers that do not know clip ignore this line and keep the theme's hidden. */
+body.single-doc.fede-semaforo .wp-site-blocks { overflow-x: clip; }
+
+/* ---------- Layout: index + body ---------- */
+.fede-sem-top { margin: 0 0 4.5rem; }
+.fede-sem-top .fede-posicion { margin: 0; }
+.fede-sem { max-width: 1200px; margin: 3rem auto 0; padding: 0 2rem 4rem; color: var(--fs-ink); }
+.fede-sem-layout { display: grid; grid-template-columns: 200px minmax(0, 780px); gap: 0 80px; }
+.fede-sem.no-index .fede-sem-layout { grid-template-columns: minmax(0, 780px); justify-content: center; }
+.fede-sem.no-index .fede-sem-rail, .fede-sem.no-index .fede-sem-bar { display: none; }
+.fede-sem-body { min-width: 0; font-family: var(--fs-body); }
+.fede-sem-body > * + * { margin-top: 1.1em; }
+.fede-sem-body strong, .fede-sem-body b { font-weight: 500; }
+.fede-sem-body h2 { font-family: var(--fs-display); font-weight: 700; font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.15; letter-spacing: -0.01em; margin: 3.5rem 0 1.25rem; scroll-margin-top: 80px; text-wrap: balance; }
+.fede-sem-body > h2:first-child { margin-top: 0; }
+/* A Row with an image and a heading (built by hand in the editor): the heading's section spacing goes
+   on the Row, so the heading sits centered next to the image instead of 56px lower. */
+.fede-sem-body > .wp-block-group:has(> h2) { margin-top: 3.5rem; margin-bottom: 1.25rem; }
+.fede-sem-body > .wp-block-group:has(> h2):first-child { margin-top: 0; }
+.fede-sem-body .wp-block-group.is-layout-flex > :is(h2, h3, figure) { margin-top: 0; margin-bottom: 0; }
+/* Título con ícono: icon and H2 always side by side (approved design: 80px icon, 20px gap; 56px/14px on phones) */
+.fede-sh { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; column-gap: 20px; }
+.fede-sh.has-icon { grid-template-columns: 80px minmax(0, 1fr); }
+.fede-sem-body > .fede-sh { margin-top: 3.5rem; margin-bottom: 1.25rem; }
+.fede-sem-body > .fede-sh:first-child { margin-top: 0; }
+.fede-sh__ico { display: block; width: 80px; height: auto; max-width: 100%; }
+.fede-sh .fede-sh__title { margin: 0; min-width: 0; }
+.fede-sh__ico-empty { width: 80px; aspect-ratio: 1; display: grid; place-items: center; border: 1px dashed #999; border-radius: 6px; }
+.fede-sem-body h3 { font-family: var(--fs-display); font-weight: 700; font-size: 1.2rem; line-height: 1.25; margin: 2rem 0 0.6rem; }
+.fede-sem-body h4 { font-family: var(--fs-display); font-weight: 500; font-size: 1.05rem; margin: 1.6rem 0 0.4rem; }
+.fede-sem-body a { color: var(--fs-blue); }
+.fede-sem-eyebrow, .fede-posicion__eyebrow { font-family: var(--fs-display); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fs-muted); margin: 0; }
+
+.fede-sem-rail { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.fede-sem-rail ol { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 2px; }
+.fede-sem-rail a { display: block; text-decoration: none; color: var(--fs-muted); font-family: var(--fs-display); font-weight: 500; font-size: 0.875rem; line-height: 1.35; padding: 5px 0 5px 10px; border-left: 2px solid var(--fs-line); }
+.fede-sem-rail a:hover { color: var(--fs-ink); }
+.fede-sem-rail a[aria-current="true"] { color: var(--fs-ink); border-left-color: var(--fs-blue); font-weight: 700; }
+.fede-sem-rail li.is-sub a { padding-left: 24px; font-size: 0.8125rem; }
+
+.fede-sem-bar { display: none; }
+.fede-sem-scrim { display: none; }
+.fede-sem-toggle svg { width: 20px; height: 20px; }
+.fede-sem-x { display: none; }
+
+/* ---------- Semáforo y posición de FEDe ---------- */
+.fede-posicion { border: var(--fs-rule); box-shadow: 8px 8px 0 var(--fs-ink); background: var(--fs-green-soft); padding: 0; margin-bottom: 1rem; }
+.fede-posicion__band { background: var(--fs-surface); padding: 2rem; border-bottom: var(--fs-rule); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-areas: "i l" "e c" "v c"; gap: 2px 56px; align-items: start; }
+.fede-posicion__tl { grid-area: i; display: block; width: 150px; max-width: 100%; aspect-ratio: 424 / 165; margin-bottom: 10px; background: url(img/semaforo-verde.png) left center / contain no-repeat; }
+.fede-posicion__tl.is-amarillo { background-image: url(img/semaforo-amarillo.png); }
+.fede-posicion__tl.is-rojo { background-image: url(img/semaforo-rojo.png); }
+.fede-posicion__eyebrow { grid-area: e; line-height: 1.2; }
+.fede-posicion__verdict { grid-area: v; margin: 0; font-family: var(--fs-display); font-weight: 700; font-size: 1.875rem; line-height: 1.05; color: var(--fs-green-ink); }
+.fede-posicion__tl.is-amarillo ~ .fede-posicion__verdict { color: var(--fs-yellow-ink); }
+.fede-posicion__tl.is-rojo ~ .fede-posicion__verdict { color: var(--fs-red-ink); }
+.fede-posicion__summary { grid-area: c; margin: -12px 0 0; font-size: 1rem; color: var(--fs-muted); }
+.fede-lights { grid-area: l; margin-top: 5px; display: flex; gap: 3px; }
+.fede-light { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; font-family: var(--fs-display); font-weight: 500; font-size: 0.8125rem; color: #1a1a1a; white-space: nowrap; }
+.fede-light b { font-size: 1.375rem; font-weight: 700; }
+.fede-light.is-rojo { background: var(--fs-red); }
+.fede-light.is-amarillo { background: var(--fs-yellow); }
+.fede-light.is-verde { background: var(--fs-green); }
+.fede-light.is-zero { flex-grow: 0 !important; }
+.fede-light.is-rojo.is-zero { background: color-mix(in srgb, var(--fs-red) 30%, transparent); }
+.fede-light.is-amarillo.is-zero { background: color-mix(in srgb, var(--fs-yellow) 30%, transparent); }
+.fede-light.is-verde.is-zero { background: color-mix(in srgb, var(--fs-green) 30%, transparent); }
+.fede-posicion__body { padding: 1.25rem 2rem 2rem; }
+/* the posición area takes the color of the lit lamp (same tints as the Test del Semáforo boxes) */
+.fede-posicion:has(.fede-posicion__tl.is-amarillo) { background: var(--fs-yellow-soft); }
+.fede-posicion:has(.fede-posicion__tl.is-rojo) { background: var(--fs-red-soft); }
+.fede-posicion:has(.fede-posicion__tl.is-amarillo) .fede-posicion__body ul, .fede-posicion:has(.fede-posicion__tl.is-amarillo) .fede-posicion__body li { border-color: rgba(110, 92, 0, .3); }
+.fede-posicion:has(.fede-posicion__tl.is-rojo) .fede-posicion__body ul, .fede-posicion:has(.fede-posicion__tl.is-rojo) .fede-posicion__body li { border-color: rgba(178, 51, 0, .3); }
+.fede-posicion__body .wp-block-columns { gap: 1.5rem 56px; margin: 0; }
+.fede-posicion__body .wp-block-column:first-child { flex-grow: .9; }
+.fede-posicion__body .wp-block-column:last-child { flex-grow: 1.1; }
+.fede-posicion__body .wp-block-column > * + * { margin-top: 1rem; }
+.fede-posicion__body h3, .fede-sem-body .fede-posicion__body h3 { font-family: var(--fs-display); font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.15; margin: 0 0 1rem; }
+.fede-posicion__body p, .fede-posicion__body li { font-family: var(--fs-body); }
+.fede-posicion__body p { margin: 0; }
+.fede-posicion__body .wp-block-column:last-child > p:first-child { font-family: var(--fs-display); font-weight: 700; font-size: 0.875rem; margin-bottom: 0.75rem; }
+.fede-posicion__body .wp-block-column:last-child > p:first-child strong { font-weight: inherit; }
+.fede-posicion__body ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(27, 122, 67, .35); }
+.fede-posicion__body .wp-block-column:last-child > p:first-child + ul { margin-top: 0; }
+.fede-posicion__body li { padding: 0.75rem 0; border-bottom: 1px solid rgba(27, 122, 67, .35); font-size: 1.03rem; margin: 0; }
+.fede-posicion__body li strong { font-family: var(--fs-display); font-weight: 700; font-size: 0.9375rem; }
+
+/* ---------- En un minuto ---------- */
+.fede-minuto, .fede-minuto > .block-editor-inner-blocks > .block-editor-block-list__layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+.fede-sem-body .fede-minuto { margin-top: 1.5rem; }
+.fede-qa { padding-top: 1rem; border-top: var(--fs-rule); margin: 0 !important; }
+.fede-qa.is-wide { grid-column: 1 / -1; }
+.fede-sem-body .fede-qa__q, .fede-qa__q { margin: 0 0 0.5rem; font-family: var(--fs-display); font-weight: 700; font-size: 1.15rem; line-height: 1.25; }
+.fede-qa__a > * { margin: 0; }
+.fede-qa__a > * + * { margin-top: 0.75rem; }
+
+/* ---------- Tabla de dos columnas ---------- */
+.fede-tabla { border-top: var(--fs-rule); margin-top: 1.5rem; }
+.fede-tabla__row { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 24px; padding: 1rem 0; border-bottom: var(--fs-hair); margin: 0 !important; }
+.fede-tabla__row.is-head { padding: 10px 0; font-family: var(--fs-display); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fs-muted); }
+.fede-sem-body .fede-tabla__title, .fede-tabla__title { margin: 0; font-family: var(--fs-display); font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
+.fede-tabla__ref { display: block; margin-top: 6px; font-family: var(--fs-display); font-weight: 500; font-size: 0.78rem; color: var(--fs-muted); }
+.fede-tabla__right > * { margin: 0; }
+.fede-tabla__right > * + * { margin-top: 0.75rem; }
+
+/* ---------- Test del Semáforo ---------- */
+.fede-test { border: var(--fs-rule); box-shadow: 5px 5px 0 var(--fs-ink); background: var(--fs-green-soft); margin: 0 0 1rem; }
+.fede-test.is-amarillo { background: var(--fs-yellow-soft); }
+.fede-test.is-rojo { background: var(--fs-red-soft); }
+.fede-sem-body .fede-test + .fede-test { margin-top: 1rem; }
+.fede-test__summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 24px; gap: 1rem; align-items: center; padding: 1rem 1.5rem; }
+.fede-test__summary::-webkit-details-marker { display: none; }
+.fede-test__head { display: block; }
+.fede-test__tag { display: block; font-family: var(--fs-display); font-weight: 700; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fs-green-ink); margin-bottom: 4px; }
+.fede-test.is-verde .fede-test__tag::before { content: "Verde"; }
+.fede-test.is-amarillo .fede-test__tag::before { content: "Amarillo"; }
+.fede-test.is-rojo .fede-test__tag::before { content: "Rojo"; }
+:lang(en) .fede-test.is-verde .fede-test__tag::before { content: "Green"; }
+:lang(en) .fede-test.is-amarillo .fede-test__tag::before { content: "Yellow"; }
+:lang(en) .fede-test.is-rojo .fede-test__tag::before { content: "Red"; }
+.fede-test.is-amarillo .fede-test__tag { color: var(--fs-yellow-ink); }
+.fede-test.is-rojo .fede-test__tag { color: var(--fs-red-ink); }
+.fede-test .fede-test__title { margin: 0; font-family: var(--fs-display); font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
+.fede-test__summary:hover .fede-test__title { color: var(--fs-blue); }
+.fede-test__chev { width: 10px; height: 10px; border-right: 2px solid var(--fs-ink); border-bottom: 2px solid var(--fs-ink); transform: rotate(45deg) translateY(-3px); transition: transform .2s; justify-self: center; }
+.fede-test[open] .fede-test__chev { transform: rotate(-135deg) translate(-2px, -2px); }
+.fede-test__body { padding: 0 1.5rem 1.5rem; }
+.fede-test__body > * + * { margin-top: 1em; }
+.fede-test__normas { font-family: var(--fs-display); font-weight: 500; font-size: 0.82rem; color: var(--fs-muted); margin: 0 0 1rem; }
+.fede-test.is-editing .fede-test__summary { cursor: default; }
+
+/* ---------- Desplegable (card) ---------- */
+.fede-card { border: var(--fs-rule); box-shadow: 8px 8px 0 var(--fs-ink); background: var(--fs-yellow-soft); margin: 2rem 0 0; }
+.fede-card.is-azul { background: var(--fs-blue-soft); }
+.fede-card.is-rosado { background: var(--fs-pink-soft); }
+.fede-card.is-naranja { background: var(--fs-orange-soft); }
+.fede-card.is-verde { background: var(--fs-green-soft); }
+.fede-sem-body .fede-card + .fede-card { margin-top: 2rem; }
+.fede-card__summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 24px 48px; align-items: center; padding: 24px 24px 24px 32px; }
+.fede-card.has-icon .fede-card__summary, .fede-card.is-editing .fede-card__summary { grid-template-columns: 104px minmax(0, 1fr) 32px; }
+.fede-card__summary::-webkit-details-marker { display: none; }
+.fede-card__ill { display: block; width: 104px; height: auto; max-width: 100%; }
+.fede-card__ill-empty { width: 104px; min-height: 80px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--fs-muted); }
+.fede-card__head { display: block; }
+.fede-card__eyebrow { display: block; margin-bottom: 6px; font-family: var(--fs-display); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fs-yellow-ink); }
+.fede-card.is-azul .fede-card__eyebrow { color: var(--fs-blue); }
+.fede-card.is-rosado .fede-card__eyebrow { color: var(--fs-pink-ink); }
+.fede-card.is-naranja .fede-card__eyebrow { color: var(--fs-red-ink); }
+.fede-card.is-verde .fede-card__eyebrow { color: var(--fs-green-ink); }
+.fede-sem-body .fede-card__title, .fede-card__title { margin: 0; font-family: var(--fs-display); font-weight: 700; font-size: 1.375rem; line-height: 1.2; }
+.fede-card__chev { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--fs-ink); border-radius: 50%; background: var(--fs-surface); color: var(--fs-ink); transition: transform .2s; }
+.fede-card__summary:hover .fede-card__chev { background: var(--fs-ink); color: #fff; }
+.fede-card[open] .fede-card__chev { transform: rotate(180deg); }
+.fede-card__body { padding: 0 32px 32px; }
+.fede-card__body > * { margin: 0; }
+.fede-card__body > * + * { margin-top: 1rem; }
+.fede-card.is-editing .fede-card__summary { cursor: default; }
+
+/* ---------- Recuadro (frames: Destacado, the default, and Cápsula) ---------- */
+.fede-recuadro { background: var(--fs-surface); border: var(--fs-rule); box-shadow: 6px 6px 0 var(--fs-ink); padding: 1.5rem 1.75rem; margin: 1.5rem 0; }
+.fede-recuadro__eyebrow { margin: 0 0 0.75rem; font-family: var(--fs-display); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fs-blue); }
+/* background colors (white is the default and has no class) */
+.fede-recuadro.is-amarillo { background: var(--fs-yellow-soft); }
+.fede-recuadro.is-azul { background: var(--fs-blue-soft); }
+.fede-recuadro.is-rosado { background: var(--fs-pink-soft); }
+.fede-recuadro.is-naranja { background: var(--fs-orange-soft); }
+.fede-recuadro.is-verde { background: var(--fs-green-soft); }
+.fede-recuadro.is-amarillo .fede-recuadro__eyebrow { color: var(--fs-yellow-ink); }
+.fede-recuadro.is-rosado .fede-recuadro__eyebrow { color: var(--fs-pink-ink); }
+.fede-recuadro.is-naranja .fede-recuadro__eyebrow { color: var(--fs-red-ink); }
+.fede-recuadro.is-verde .fede-recuadro__eyebrow { color: var(--fs-green-ink); }
+.fede-recuadro__title, .fede-sem-body .fede-recuadro__title { margin: 0 0 0.75rem; font-family: var(--fs-display); font-weight: 700; font-size: 1.125rem; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--fs-ink); }
+.fede-recuadro__body > * { margin: 0; }
+.fede-recuadro__body > * + * { margin-top: 0.8em; }
+/* Cápsula frame: thin grey border, no shadow, always white (the former Cápsula jurisprudencial block) */
+.fede-recuadro.is-capsula { background: var(--fs-surface); border: 2px solid var(--fs-grey-border); box-shadow: none; padding: 1rem 1.5rem; margin: 1rem 0; }
+.fede-recuadro.is-capsula .fede-recuadro__eyebrow { margin-bottom: 0.5rem; font-size: 0.72rem; color: var(--fs-muted); }
+.fede-recuadro.is-capsula .fede-recuadro__title { font-size: 1rem; margin-bottom: 0.5rem; }
+.fede-recuadro.is-capsula .fede-recuadro__body > * + * { margin-top: 0.75em; }
+
+/* ---------- Cápsula jurisprudencial (block from before 1.2.0: kept so published pages keep their look) ---------- */
+.fede-capsula { background: var(--fs-surface); border: 2px solid var(--fs-grey-border); padding: 1rem 1.5rem; margin: 1rem 0; }
+.fede-capsula__eyebrow { margin: 0 0 0.5rem; font-family: var(--fs-display); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fs-muted); }
+.fede-capsula__body > * { margin: 0; }
+.fede-capsula__body > * + * { margin-top: 0.75em; }
+.fede-capsula blockquote { margin: 0; padding: 0; border: 0; }
+
+/* ---------- Tabla - hasta 4 columnas (core Table, style "Tabla FEDe") ----------
+   White table with a grey border (like the cápsula) and a solid brand-blue header row, horizontal rules only, text top-left.
+   Column widths follow the content. */
+.wp-block-table.is-style-fede { container-type: inline-size; margin: 1.75rem 0 0; overflow: visible; }
+.wp-block-table.is-style-fede table { width: 100%; border-collapse: collapse; table-layout: auto !important; border: 2px solid var(--fs-grey-border) !important; background: var(--fs-surface); font-family: var(--fs-body); font-size: 1rem; line-height: 1.35; color: var(--fs-ink); }
+/* tables pasted with a border setting make rows inherit it: reset every table part */
+.wp-block-table.is-style-fede :is(thead, tbody, tfoot, tr) { border: 0 !important; }
+.wp-block-table.is-style-fede :is(th, td) { border: 0 !important; border-bottom: var(--fs-hair) !important; background: none !important; text-align: left; vertical-align: top; padding: 14px 20px; min-width: 8rem; hyphens: manual; overflow-wrap: normal; word-break: normal; }
+.wp-block-table.is-style-fede :is(tbody, tfoot) tr:last-child > * { border-bottom: 0 !important; }
+.wp-block-table.is-style-fede th { background: var(--fs-blue) !important; color: #fff; border-bottom: 0 !important; padding-top: 12px; padding-bottom: 12px; vertical-align: bottom; font-family: var(--fs-display); font-weight: 700; font-size: 0.75rem; line-height: 1.3; letter-spacing: 0.07em; text-transform: uppercase; }
+.wp-block-table.is-style-fede th strong { font-weight: inherit; }
+.wp-block-table.is-style-fede td img { max-width: 100% !important; height: auto !important; }
+.wp-block-table.is-style-fede figcaption { margin-top: 0.6rem; font-family: var(--fs-display); font-size: 0.78rem; color: var(--fs-muted); text-align: left; }
+/* Phones: the table stays one white box with its grey border and a blue band on top; each row stacks, every cell
+   labelled with its column name in blue, and a grey line separates the rows (semaforo.js copies the headers into data-label). Only on the published page;
+   in the editor the table always stays a table. 4+ columns below 640px of table width, others below 520px. */
+@container (max-width: 640px) {
+	.fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) { background: none; }
+	.fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) :is(tbody, tfoot, tr, td) { display: block; min-width: 0; overflow-wrap: anywhere; }
+	.fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) tr { padding: 16px 18px; border-bottom: 2px solid var(--fs-line) !important; }
+	.fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) tr:last-child { border-bottom: 0 !important; }
+	.fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) td { border: 0 !important; padding: 0; }
+	.fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) td + td { margin-top: 12px; }
+	.fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-family: var(--fs-display); font-weight: 700; font-size: 0.7rem; line-height: 1.3; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fs-blue); }
+	.fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) td:empty { display: none; }
+	.fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) td img { max-width: 72px !important; }
+}
+@container (max-width: 520px) {
+	.fede-sem-body .wp-block-table.is-style-fede table { border-top: 6px solid var(--fs-blue) !important; }
+	.fede-sem-body .wp-block-table.is-style-fede table :is(tbody, tfoot, tr, td) { display: block; min-width: 0; overflow-wrap: anywhere; }
+	.fede-sem-body .wp-block-table.is-style-fede table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.fede-sem-body .wp-block-table.is-style-fede table tr { padding: 16px 18px; border-bottom: 2px solid var(--fs-line) !important; }
+	.fede-sem-body .wp-block-table.is-style-fede table tr:last-child { border-bottom: 0 !important; }
+	.fede-sem-body .wp-block-table.is-style-fede table td { border: 0 !important; padding: 0; }
+	.fede-sem-body .wp-block-table.is-style-fede table td + td { margin-top: 12px; }
+	.fede-sem-body .wp-block-table.is-style-fede table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-family: var(--fs-display); font-weight: 700; font-size: 0.7rem; line-height: 1.3; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fs-blue); }
+	.fede-sem-body .wp-block-table.is-style-fede table td:empty { display: none; }
+	.fede-sem-body .wp-block-table.is-style-fede table td img { max-width: 72px !important; }
+}
+
+/* ---------- Normas FEDe (paragraph style) and Referencia (text format): the look of a test's
+   "Normas relacionadas" line, for a line of its own or for words inside a table cell ---------- */
+p.is-style-normas, .fede-sem-body p.is-style-normas { font-family: var(--fs-display); font-weight: 500; font-size: 0.82rem; line-height: 1.4; color: var(--fs-muted); margin-top: 0; margin-bottom: 1rem; }
+.fede-ref { font-family: var(--fs-display); font-weight: 500; font-size: 0.82em; line-height: 1.4; color: var(--fs-muted); }
+
+/* ---------- Colour chips (text formats Chip verde / amarillo / rojo), e.g. in the results board ---------- */
+.fede-chip-verde, .fede-chip-amarillo, .fede-chip-rojo { display: inline-block; font-family: var(--fs-display); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; padding: 7px 10px 6px; border: 2px solid var(--fs-ink); border-radius: 0; white-space: nowrap; }
+.fede-chip-verde { background: var(--fs-green-soft); color: var(--fs-green-ink); }
+.fede-chip-amarillo { background: var(--fs-yellow-soft); color: var(--fs-yellow-ink); }
+.fede-chip-rojo { background: var(--fs-red-soft); color: var(--fs-red-ink); }
+
+/* ---------- Quotes (core Quote) on Semáforo pages: indented, italic, a bit smaller, lighter grey ---------- */
+.fede-sem-body .wp-block-quote { margin: 1.25rem 0; padding: 0 0 0 28px; border: 0; font-size: 0.9em; line-height: 1.5; font-style: italic; color: var(--fs-quote); }
+.fede-sem-body .wp-block-quote p { font-size: inherit; line-height: inherit; font-style: inherit; margin: 0; }
+.fede-sem-body .wp-block-quote p + p { margin-top: 0.75em; }
+.fede-sem-body .wp-block-quote cite { display: block; margin-top: 0.6em; font-style: normal; font-family: var(--fs-display); font-size: 0.8rem; color: var(--fs-muted); }
+
+/* ---------- Claves (core List, style "Claves FEDe") ---------- */
+ol.is-style-claves, ul.is-style-claves { list-style: none; margin-left: 0; margin-right: 0; margin-bottom: 0; padding: 0; border-top: var(--fs-rule); counter-reset: clave; }
+.is-style-claves > li { counter-increment: clave; position: relative; padding: 1rem 0 1rem 44px; border-bottom: var(--fs-hair); margin: 0; }
+.is-style-claves > li::before { content: counter(clave) "."; position: absolute; left: 0; top: 1rem; font-family: var(--fs-display); font-weight: 700; font-size: 1.1rem; color: var(--fs-blue); }
+.is-style-claves > li > strong:first-child { display: block; font-family: var(--fs-display); font-weight: 700; margin-bottom: 4px; }
+
+/* ---------- Pasos (core List, style "Pasos FEDe") ---------- */
+ol.is-style-pasos, ul.is-style-pasos { list-style: none; margin-left: 0; margin-right: 0; margin-bottom: 0; padding: 0; counter-reset: paso; }
+.is-style-pasos > li { counter-increment: paso; position: relative; padding-left: 32px; margin: 0; }
+.is-style-pasos > li + li { margin-top: 12px; }
+.is-style-pasos > li::before { content: counter(paso) "."; position: absolute; left: 0; top: 0; font-family: var(--fs-display); font-weight: 700; font-size: 1rem; color: var(--fs-blue); }
+
+/* ---------- Footnotes (WordPress core) and glossary terms ---------- */
+.fede-sem-body sup.fn { line-height: 0; }
+.fede-sem-body sup.fn a { font-family: var(--fs-display); font-weight: 700; font-size: 0.68em; text-decoration: none; color: var(--fs-blue); padding: 0 1px; }
+.fede-sem-body sup.fn a:hover { text-decoration: underline; }
+.fede-sem-body .wp-block-footnotes { list-style: none; counter-reset: fn; margin: 0; padding: 0; border-top: var(--fs-rule); font-size: 0.95rem; }
+.fede-sem-body .wp-block-footnotes li { counter-increment: fn; position: relative; padding: 8px 0 8px 40px; border-bottom: var(--fs-hair); margin: 0; overflow-wrap: anywhere; scroll-margin-top: 80px; }
+.fede-sem-body .wp-block-footnotes li::before { content: counter(fn); position: absolute; left: 0; top: 11px; font-family: var(--fs-display); font-weight: 700; font-size: 0.75rem; color: var(--fs-blue); }
+.fede-sem-body .wp-block-footnotes a[href$="-link"] { text-decoration: none; margin-left: 4px; }
+.fede-term { background: #e3eefa; background: color-mix(in srgb, var(--fs-blue) 13%, #fff); padding: 0 3px; margin: 0 -1px; border-radius: 3px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.fede-term:hover, .fede-term:focus-visible { background: #c8dcf3; background: color-mix(in srgb, var(--fs-blue) 24%, #fff); }
+.fede-term:focus-visible { outline: 3px solid var(--fs-blue); outline-offset: 2px; }
+.fede-flash { background: var(--fs-blue-soft) !important; transition: background .3s; }
+
+.fede-sem-pop { position: fixed; z-index: 1000; max-width: min(380px, calc(100vw - 32px)); background: var(--fs-surface); color: var(--fs-ink); border: var(--fs-rule); box-shadow: 5px 5px 0 var(--fs-ink); padding: 1rem; font-family: var(--fs-body); font-size: 0.95rem; line-height: 1.45; }
+.fede-sem-pop__head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-family: var(--fs-display); font-weight: 700; font-size: 0.9rem; }
+.fede-sem-pop__head button { background: none; border: 0; padding: 0; font-size: 1.2rem; line-height: 1; cursor: pointer; color: var(--fs-muted); }
+.fede-sem-pop__more { margin-top: 8px; }
+.fede-sem-pop__more a { font-family: var(--fs-display); font-weight: 700; font-size: 0.8rem; color: var(--fs-blue); }
+.fede-sem-pop a { color: var(--fs-blue); }
+
+/* ---------- Glossary page ---------- */
+.fede-glosario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; border-top: var(--fs-rule); margin: 0; }
+.fede-glosario__item { padding: 1rem 0; border-bottom: var(--fs-hair); scroll-margin-top: 80px; }
+.fede-glosario dt { font-family: var(--fs-display); font-weight: 700; }
+.fede-glosario dd { margin: 4px 0 0; color: var(--fs-muted); }
+.fede-glosario dd > :first-child { margin-top: 0; }
+.fede-glosario dd > :last-child { margin-bottom: 0; }
+
+/* ---------- Trámite: objection-type switch and timeline (Custom HTML block, see guia-editores) ---------- */
+.fede-switch__label { margin: 2rem 0 0; }
+.fede-switch__btns { display: inline-flex; flex-wrap: wrap; border: var(--fs-rule); margin: 0.75rem 0 1rem; }
+.fede-switch__btns button { font-family: var(--fs-display); font-weight: 500; font-size: 0.875rem; background: var(--fs-surface); color: var(--fs-ink); border: 0; padding: 8px 16px; cursor: pointer; }
+.fede-switch__btns button + button { border-left: var(--fs-rule); }
+.fede-switch__btns button[aria-pressed="true"] { background: var(--fs-ink); color: #fff; font-weight: 700; }
+.fede-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.fede-flow li { margin: 0; padding: 12px 0 0; font-family: var(--fs-display); font-weight: 500; font-size: 0.875rem; line-height: 1.35; border-top: 4px solid var(--fs-line); }
+.fede-flow li b { display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fs-muted); margin-bottom: 4px; }
+.fede-flow li.is-end { border-top-color: var(--fs-ink); font-weight: 700; }
+.fede-flow li.is-end b { color: var(--fs-ink); }
+.fede-sem-body [class*="fede-flujo-"] { margin-top: 1rem; }
+.fede-sem-body [hidden], .fede-sem-pop[hidden] { display: none !important; }
+.fede-tl-intro { margin-top: 3rem; }
+.fede-tl-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 1rem; padding-bottom: 8px; border-bottom: var(--fs-rule); font-family: var(--fs-display); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fs-muted); }
+.fede-tl { list-style: none; margin: 0; padding: 0; }
+.fede-tl > li { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin: 0; }
+.fede-tl__dot { position: relative; display: flex; justify-content: center; }
+.fede-tl__dot::before { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--fs-line); }
+.fede-tl > li.is-done .fede-tl__dot::before { background: var(--fs-ink); }
+.fede-tl > li:last-child .fede-tl__dot::before { bottom: auto; height: 30px; }
+.fede-tl__dot span { position: relative; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--fs-ink); background: var(--fs-bg); margin-top: 24px; }
+.fede-tl > li.is-done .fede-tl__dot span { background: var(--fs-ink); }
+.fede-tl > li.is-next .fede-tl__dot span { background: var(--fs-yellow); }
+.fede-tl__stage, .fede-tl__case { padding: 16px 0 24px; border-bottom: var(--fs-hair); }
+.fede-tl h4 { margin: 0; font-family: var(--fs-display); font-weight: 700; font-size: 1rem; }
+.fede-tl__art { display: block; font-family: var(--fs-display); font-weight: 500; font-size: 0.75rem; color: var(--fs-muted); margin: 4px 0 8px; }
+.fede-tl p { margin: 0; font-size: 0.95em; }
+.fede-tl__stage p { color: var(--fs-muted); }
+.fede-tl__when { display: inline-flex; align-items: center; gap: 8px; font-family: var(--fs-display); font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; }
+.fede-tl > li.is-next .fede-tl__when::after { content: "Siguiente"; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; background: var(--fs-yellow); padding: 2px 8px; }
+:lang(en) .fede-tl > li.is-next .fede-tl__when::after { content: "Next"; }
+@media (max-width: 680px) {
+	.fede-flow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+	.fede-tl-head { display: none; }
+	.fede-tl > li { grid-template-columns: 22px minmax(0, 1fr); gap: 0 12px; }
+	.fede-tl__dot { grid-row: 1 / span 2; }
+	.fede-tl__stage { border-bottom: 0; padding-bottom: 8px; }
+	.fede-tl__case { grid-column: 2; padding-top: 0; }
+}
+
+:focus-visible { outline-color: var(--fs-blue); }
+
+/* ---------- Mobile: sticky bar + drawer ---------- */
+@media (max-width: 980px) {
+	.fede-sem { padding: 0 0 3rem; margin-top: 1.5rem; }
+	.fede-sem-layout, .fede-sem.no-index .fede-sem-layout { grid-template-columns: minmax(0, 1fr); padding: 0 16px; }
+	.fede-sem-top { margin: 0 16px 2rem; }
+	.fede-sem-bar { display: flex; position: sticky; top: 0; z-index: 900; align-items: stretch; gap: 16px; background: var(--fs-surface); border-top: var(--fs-rule); border-bottom: var(--fs-rule); margin-bottom: 1.5rem; padding-right: 16px; }
+	.fede-sem-toggle { flex: none; display: flex; align-items: center; justify-content: center; width: 56px; min-height: 52px; padding: 0; background: var(--fs-surface); color: var(--fs-ink); border: 0; border-right: var(--fs-rule); cursor: pointer; }
+	.fede-sem-toggle:hover { background: var(--fs-bg); }
+	.fede-sem-cur { align-self: center; min-width: 0; font-family: var(--fs-display); font-weight: 500; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.fede-sem-rail { max-height: none; position: fixed; inset: 0 auto 0 0; z-index: 950; width: min(300px, 84vw); height: 100vh; height: 100dvh; overflow-y: auto; background: var(--fs-surface); border-right: var(--fs-rule); box-shadow: 6px 0 0 var(--fs-ink); padding: 72px 20px 24px max(20px, env(safe-area-inset-left, 0px)); transform: translateX(calc(-100% - 8px)); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; }
+	.fede-sem-rail a { font-size: 1rem; padding: 9px 0 9px 12px; }
+	.fede-sem-rail li.is-sub a { padding-left: 28px; font-size: 0.9375rem; }
+	body.fede-sem-open .fede-sem-rail { transform: none; visibility: visible; transition: transform .22s ease; }
+	body.fede-sem-open .fede-sem-scrim { display: block; position: fixed; inset: 0; z-index: 940; background: rgba(34, 31, 31, .4); }
+	body.fede-sem-open .fede-sem-bar { z-index: 960; }
+	body.fede-sem-open .fede-sem-x { display: block; }
+	body.fede-sem-open .fede-sem-bars { display: none; }
+	.fede-posicion__band { grid-template-columns: minmax(0, 1fr); grid-template-areas: "i" "e" "v" "l" "c"; gap: 10px; padding: 1.5rem; }
+	.fede-posicion__eyebrow { margin-bottom: -6px; }
+	.fede-posicion__summary { margin-top: 0; }
+	.fede-posicion__body { padding: 1.25rem 1.5rem 1.5rem; }
+	.fede-posicion__body .wp-block-columns { flex-direction: column; }
+	.fede-posicion__body .wp-block-column { flex-basis: auto !important; width: 100%; }
+}
+@media (max-width: 680px) {
+	.fede-sh.has-icon { grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; }
+	.fede-sh__ico, .fede-sh__ico-empty { width: 56px; }
+	.fede-posicion { box-shadow: 5px 5px 0 var(--fs-ink); }
+	.fede-posicion__band { padding: 1.5rem 1rem; }
+	.fede-posicion__body { padding: 1.25rem 1rem 1.5rem; }
+	.fede-light { padding: 0 10px; }
+	.fede-minuto, .fede-minuto > .block-editor-inner-blocks > .block-editor-block-list__layout { grid-template-columns: minmax(0, 1fr); }
+	.fede-tabla__row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+	.fede-tabla__row.is-head { display: none; }
+	.fede-card__summary { grid-template-columns: minmax(0, 1fr) 28px; column-gap: 24px; padding: 16px; }
+	.fede-card.has-icon .fede-card__summary, .fede-card.is-editing .fede-card__summary { grid-template-columns: 64px minmax(0, 1fr) 28px; column-gap: 24px; padding: 16px; }
+	.fede-card__ill { width: 64px; }
+	.fede-sem-body .fede-card__title, .fede-card__title { font-size: 1.125rem; }
+	.fede-card__chev { width: 28px; height: 28px; }
+	.fede-card__body { padding: 0 16px 24px; }
+	.fede-capsula { padding: 1rem; }
+	.fede-test__summary { padding: 1rem; }
+	.fede-test__body { padding: 0 1rem 1rem; }
+	.fede-glosario { grid-template-columns: minmax(0, 1fr); }
+	.fede-recuadro { padding: 1.25rem 1rem; }
+	.fede-recuadro.is-capsula { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.fede-sem-rail, .fede-test__chev, .fede-card__chev { transition: none !important; }
+}
+@media print {
+	.fede-sem-rail, .fede-sem-bar, .fede-sem-pop { display: none !important; }
+	.fede-sem-layout { grid-template-columns: minmax(0, 1fr); }
+	.fede-test, .fede-card, .fede-posicion, .fede-recuadro { box-shadow: none; }
+}

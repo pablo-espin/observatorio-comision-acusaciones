@@ -174,8 +174,129 @@ async function loadRepositorio(grids) {
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 }
 
+// ── Boletín body ──
+// Boletines show their full text under the header card, laid out like a Semáforo on fedecolombia.org:
+// side index on desktop, sticky bar + drawer on phones, footnote and glossary popovers. WordPress sends
+// the body already rendered as block HTML; vendor/wordpress/wp-blocks.css and
+// vendor/fede-semaforo/semaforo.css style it, and vendor/fede-semaforo/semaforo.js (the FEDe Semáforo
+// plugin's own front-end script, unmodified) builds the index and popovers once the body is in the page.
+// fedecolombia.org itself shows only the summary and PDF for these documents.
+const BODY_TIPOS   = ['boletin'];   // comunicados stay header-only
+const SEM_SCRIPT   = 'vendor/fede-semaforo/semaforo.js';
+const GLOSSARY_URL = 'https://fedecolombia.org/glosario/';
+const SEM_I18N = {
+  index: 'Índice', openIndex: 'Abrir índice', closeIndex: 'Cerrar índice', close: 'Cerrar',
+  note: 'Nota', seeSources: 'Ver en fuentes', seeGlossary: 'Ver en el glosario',
+};
+
+// The body is the only remote HTML this site inserts as HTML. It comes from FEDe's own WordPress, but
+// anything that could run code is dropped first: script-like elements, on* handlers, and URLs that
+// aren't http(s), mailto, tel or relative.
+const UNSAFE_TAGS  = 'script, style, link, meta, base, object, embed, frame, frameset, template';
+const URL_ATTRS    = /^(href|src|action|formaction|xlink:href|poster|background)$/i;
+const SAFE_URL     = /^(https?:|mailto:|tel:|#|\/|\.|\?|[^:]*$)/i;
+
+function sanitizeHTML(html) {
+  const doc = new DOMParser().parseFromString(html || '', 'text/html');
+  doc.body.querySelectorAll(UNSAFE_TAGS).forEach(n => n.remove());
+  doc.body.querySelectorAll('*').forEach(el => {
+    if (el.tagName === 'IFRAME' && !/^https:/i.test(el.getAttribute('src') || '')) return el.remove();
+    [...el.attributes].forEach(({ name, value }) => {
+      const url = value.replace(/[\u0000- ]/g, '');
+      if (/^on/i.test(name) || name.toLowerCase() === 'srcdoc' || (URL_ATTRS.test(name) && !SAFE_URL.test(url))) {
+        el.removeAttribute(name);
+      }
+    });
+  });
+  return doc.body;
+}
+
+// Definitions of the glossary terms marked in the text (<span class="fede-term" data-term="ID">),
+// in the shape the plugin script expects. A failed lookup only loses the popovers.
+async function glossaryTerms(body) {
+  const ids = [...new Set([...body.querySelectorAll('.fede-term[data-term]')]
+    .map(s => s.dataset.term).filter(id => /^\d+$/.test(id)))];
+  if (!ids.length) return {};
+  try {
+    const items = await wpFetchAll('glosario', { include: ids.join(','), _fields: 'id,slug,title,content' });
+    return Object.fromEntries(items.map(t => [t.id, {
+      title: decodeHTML(t.title?.rendered),
+      def: sanitizeHTML(t.content?.rendered).innerHTML,
+      anchor: `g-${t.slug}`,
+    }]));
+  } catch (err) {
+    console.error(err);
+    return {};
+  }
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error(`No se pudo cargar ${src}`));
+    document.body.append(s);
+  });
+}
+
+// Same markup as fede_sem_body_html() in the plugin (inc/frontend.php), which the script relies on.
+const CUERPO_HTML = `
+  <div class="fede-sem">
+    <div class="fede-sem-bar">
+      <button type="button" class="fede-sem-toggle" aria-controls="fede-sem-rail" aria-expanded="false" aria-label="${SEM_I18N.openIndex}">
+        <svg class="fede-sem-bars" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="2"/></svg>
+        <svg class="fede-sem-x" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+      <span class="fede-sem-cur"></span>
+    </div>
+    <div class="fede-sem-scrim" aria-hidden="true"></div>
+    <div class="fede-sem-layout">
+      <nav class="fede-sem-rail" id="fede-sem-rail" aria-label="${SEM_I18N.index}">
+        <p class="fede-sem-eyebrow">${SEM_I18N.index}</p>
+        <ol></ol>
+      </nav>
+      <div class="fede-sem-body"></div>
+    </div>
+  </div>
+  <div class="fede-sem-pop" role="dialog" hidden></div>`;
+
+async function renderCuerpo(main, html) {
+  const content = sanitizeHTML(html);
+  if (!content.textContent.trim()) return;
+
+  const section = document.createElement('section');
+  // wp-embed-responsive: WordPress's body class that makes embedded videos keep their aspect ratio
+  section.className = 'detalle__cuerpo wp-embed-responsive';
+  section.innerHTML = CUERPO_HTML;
+  const sem = section.querySelector('.fede-sem');
+
+  // As in the plugin: a "Semáforo y posición" box spans the full width above the index and the text.
+  const posicion = [...content.children].find(el => el.matches('.wp-block-fede-posicion, .fede-posicion'));
+  if (posicion) {
+    const top = document.createElement('div');
+    top.className = 'fede-sem-top';
+    top.append(posicion);
+    sem.prepend(top);
+  }
+  sem.querySelector('.fede-sem-body').append(...content.childNodes);
+  main.append(section);
+
+  // The sticky index and bar sit under the fixed nav, whose height changes with the screen width.
+  const nav = document.getElementById('nav');
+  if (nav) {
+    new ResizeObserver(() => document.documentElement.style.setProperty('--nav-real', `${nav.offsetHeight}px`)).observe(nav);
+  }
+
+  window.FEDE_SEM = { i18n: SEM_I18N, terms: await glossaryTerms(sem), glossaryUrl: GLOSSARY_URL };
+  await loadScript(SEM_SCRIPT);
+
+  // The script gives headings their ids; a shared link to a section can only land now.
+  if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+}
+
 // ── Detail page ──
-// Only the header card: cover, meta, title, summary and PDF. The body text isn't shown.
+// Header card for every document: cover, meta, title, summary and PDF. Boletines add their body below.
 async function loadDetalle(main) {
   const container = main.querySelector('.container');
   const slug = new URLSearchParams(location.search).get('slug');
@@ -194,7 +315,7 @@ async function loadDetalle(main) {
       slug,
       tags: tagId,
       acf_format: 'standard',
-      _fields: `${LIST_FIELDS},acf.archivo_pdf`,
+      _fields: `${LIST_FIELDS},acf.archivo_pdf,content`,
     }));
     tipo = item && tipoOf(item, catIds);
   } catch (err) {
@@ -223,6 +344,10 @@ async function loadDetalle(main) {
         ${pdf ? `<a href="${escapeHTML(pdf)}" class="btn-download" target="_blank" rel="noopener" download>Descargar PDF</a>` : ''}
       </div>
     </div>`;
+
+  if (BODY_TIPOS.includes(tipo) && item.content && !item.content.protected) {
+    renderCuerpo(main, item.content.rendered).catch(console.error);
+  }
 }
 
 // ── Boot: each loader runs only if its container is on the page ──
