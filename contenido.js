@@ -109,6 +109,19 @@ function metaHTML(item, tipo) {
 
 const detailURL = item => `publicacion.html?slug=${encodeURIComponent(item.slug)}`;
 
+// Each card's summary shows as many whole lines as fit in its card (at least three), recalculated when the
+// cards change size. See .pub-card__summary in styles.css.
+const summaryObserver = 'ResizeObserver' in window ? new ResizeObserver(entries => {
+  for (const { target: s } of entries) {
+    const lh = parseFloat(getComputedStyle(s).lineHeight) || 21;
+    const n = String(Math.max(3, Math.floor((s.clientHeight + 2) / lh)));
+    if (s.style.webkitLineClamp !== n) { s.style.webkitLineClamp = n; s.style.lineClamp = n; }
+  }
+}) : null;
+function fitSummaries(root) {
+  if (summaryObserver) root.querySelectorAll('.pub-card__summary').forEach(s => summaryObserver.observe(s));
+}
+
 // ── Card template ──
 function pubCard(item, tipo, sizes) {
   return `
@@ -185,6 +198,7 @@ async function loadUltimas(section) {
   carousel.querySelector('.carousel__track').innerHTML =
     docs.map(d => pubCard(d.item, d.tipo, '(max-width: 768px) 80vw, 320px')).join('');
   section.hidden = false;
+  fitSummaries(carousel);
   initCarousel(carousel);
 }
 
@@ -204,6 +218,7 @@ async function loadRepositorio(grids) {
     grid.innerHTML = mine.length
       ? mine.map(d => pubCard(d.item, tipo, '(max-width: 480px) 90vw, (max-width: 768px) 45vw, 320px')).join('')
       : statusMsg(`Aún no hay ${TIPOS[tipo].plural} publicados.`);
+    fitSummaries(grid);
   });
   // Content above the anchor just changed height; land on the right section
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();

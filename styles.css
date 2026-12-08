@@ -861,6 +861,7 @@ img { display: block; max-width: 100%; }
 .pub-card__body {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 10px;
   padding: 18px 20px 22px;
 }
@@ -891,6 +892,12 @@ img { display: block; max-width: 100%; }
   -webkit-line-clamp: 3;
   line-clamp: 3;
   overflow: hidden;
+  /* Cards in a row are as tall as the tallest one. The summary counts as three lines when the row is sized
+     (contain: size + min-height), then grows into the card's spare height; fitSummaries() in contenido.js
+     raises the line clamp to the lines that fit, so it ends on a whole line with its ellipsis. */
+  flex: 1 1 auto;
+  min-height: calc(3 * 1.5em);
+  contain: size;
 }
 
 /* Carousel */
