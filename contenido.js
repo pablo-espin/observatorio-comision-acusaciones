@@ -127,14 +127,15 @@ const statusMsg = text => `<p class="feed-status" role="status">${escapeHTML(tex
 // Every tagged boletín and comunicado, newest first, each with its tipo attached
 const LIST_FIELDS = 'id,slug,date,categories,title,featured_media,acf.fecha_publicacion,acf.documento_resumen,acf.imagen_tarjeta';
 
-// The cover: acf.imagen_tarjeta, or the featured image when there is none. WordPress may send imagen_tarjeta as just
-// an attachment ID (the field's return format); IDs are looked up in the media library and turned into the
+// The cover: the document's featured image (imagen destacada, the portrait cover that fits the 3:4 cover slots),
+// or acf.imagen_tarjeta when there is none. Images are looked up by ID in the media library and turned into the
 // same shape as ACF's image array (url, alt, width, sizes), so imgAttrs() works either way.
 async function withCovers(items) {
   const idOf = item => {
+    if (+item.featured_media) return +item.featured_media;
     const t = item.acf?.imagen_tarjeta;
-    if (t && typeof t === 'object') return null;
-    return +t || +item.featured_media || null;
+    if (t && typeof t === 'object') return null;   // already an image array: used as is
+    return +t || null;
   };
   const ids = [...new Set(items.map(idOf).filter(Boolean))];
   if (!ids.length) return items;
