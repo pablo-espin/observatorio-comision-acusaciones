@@ -125,7 +125,40 @@ function pubCard(item, tipo, sizes) {
 const statusMsg = text => `<p class="feed-status" role="status">${escapeHTML(text)}</p>`;
 
 // Every tagged boletín and comunicado, newest first, each with its tipo attached
-const LIST_FIELDS = 'id,slug,date,categories,title,acf.fecha_publicacion,acf.documento_resumen,acf.imagen_tarjeta';
+const LIST_FIELDS = 'id,slug,date,categories,title,featured_media,acf.fecha_publicacion,acf.documento_resumen,acf.imagen_tarjeta';
+
+// The cover: acf.imagen_tarjeta, or the featured image when there is none. WordPress may send imagen_tarjeta as just
+// an attachment ID (the field's return format); IDs are looked up in the media library and turned into the
+// same shape as ACF's image array (url, alt, width, sizes), so imgAttrs() works either way.
+async function withCovers(items) {
+  const idOf = item => {
+    const t = item.acf?.imagen_tarjeta;
+    if (t && typeof t === 'object') return null;
+    return +t || +item.featured_media || null;
+  };
+  const ids = [...new Set(items.map(idOf).filter(Boolean))];
+  if (!ids.length) return items;
+  let media = [];
+  try {
+    media = (await wpFetch('media', { include: ids.join(','), per_page: 100, _fields: 'id,source_url,alt_text,media_details' })).data;
+  } catch (err) {
+    console.error(err);
+    return items;
+  }
+  const byId = new Map(media.map(m => {
+    const sizes = {};
+    for (const [name, sz] of Object.entries(m.media_details?.sizes || {})) {
+      sizes[name] = sz.source_url;
+      sizes[`${name}-width`] = sz.width;
+    }
+    return [m.id, { url: m.source_url, alt: m.alt_text || '', width: m.media_details?.width, sizes }];
+  }));
+  items.forEach(item => {
+    const img = byId.get(idOf(item));
+    if (img) item.acf = { ...(item.acf || {}), imagen_tarjeta: img };
+  });
+  return items;
+}
 
 async function loadDocs() {
   const { tagId, catIds } = await getTerms();
@@ -136,6 +169,7 @@ async function loadDocs() {
     acf_format: 'standard',
     _fields: LIST_FIELDS,
   });
+  await withCovers(items);
   return items
     .map(item => ({ item, tipo: tipoOf(item, catIds) }))
     .filter(d => d.tipo)
@@ -317,6 +351,7 @@ async function loadDetalle(main) {
       acf_format: 'standard',
       _fields: `${LIST_FIELDS},acf.archivo_pdf,content`,
     }));
+    if (item) await withCovers([item]);
     tipo = item && tipoOf(item, catIds);
   } catch (err) {
     console.error(err);
