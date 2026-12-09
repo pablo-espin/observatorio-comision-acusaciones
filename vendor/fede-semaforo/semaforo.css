@@ -34,6 +34,10 @@
    Browsers that do not know clip ignore this line and keep the theme's hidden. */
 body.single-doc.fede-semaforo .wp-site-blocks { overflow-x: clip; }
 
+/* "Solo PDF" images (the print version of a custom HTML graphic) are for the PDF only. Repeated here for the
+   Observatorio, which reads a copy of this file and not the block style registered in PHP. */
+.wp-block-image.is-style-solo-pdf { display: none; }
+
 /* ---------- Layout: index + body ---------- */
 .fede-sem-top { margin: 0 0 4.5rem; }
 .fede-sem-top .fede-posicion { margin: 0; }
