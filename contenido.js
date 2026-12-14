@@ -243,12 +243,26 @@ const SEM_I18N = {
 // anything that could run code is dropped first: script-like elements, on* handlers, and URLs that
 // aren't http(s), mailto, tel or relative.
 const UNSAFE_TAGS  = 'script, style, link, meta, base, object, embed, frame, frameset, template';
+// Exception: the <style> of a one-off graphic (a Custom HTML block made with FEDe's graphics rules) is kept when
+// all its rules are scoped to a .fede-… class and it loads nothing (no @import, no url()). Any other <style> goes.
+function isScopedGraphicStyle(css) {
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (/@import|url\s*\(|expression\s*\(|<\//i.test(code)) return false;
+  const preludes = [...code.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(p => !/^@media\b/i.test(p));
+  return preludes.length > 0 && preludes.every(p => p.split(',').every(sel => /^\.fede-[\w-]/.test(sel.trim())));
+}
 const URL_ATTRS    = /^(href|src|action|formaction|xlink:href|poster|background)$/i;
 const SAFE_URL     = /^(https?:|mailto:|tel:|#|\/|\.|\?|[^:]*$)/i;
 
 function sanitizeHTML(html) {
   const doc = new DOMParser().parseFromString(html || '', 'text/html');
-  doc.body.querySelectorAll(UNSAFE_TAGS).forEach(n => n.remove());
+  doc.body.querySelectorAll(UNSAFE_TAGS).forEach(n => {
+    if (n.tagName === 'STYLE' && isScopedGraphicStyle(n.textContent)) {
+      [...n.attributes].forEach(({ name }) => n.removeAttribute(name));
+      return;
+    }
+    n.remove();
+  });
   doc.body.querySelectorAll('*').forEach(el => {
     if (el.tagName === 'IFRAME' && !/^https:/i.test(el.getAttribute('src') || '')) return el.remove();
     [...el.attributes].forEach(({ name, value }) => {
