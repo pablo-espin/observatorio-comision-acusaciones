@@ -18,7 +18,7 @@ if ($slug !== '' && preg_match('/^[\p{L}\p{N}%_-]+$/u', $slug)) {
 
 $extra = <<<HTML
   <!-- Boletín body (see cuerpo.css for why this order) -->
-  <link rel="stylesheet" href="/cuerpo.css?v=5a8bf0f3">
+  <link rel="stylesheet" href="/cuerpo.css?v=628abe65">
   <link rel="stylesheet" href="/vendor/wordpress/wp-blocks.css?v=b957447a">
   <link rel="stylesheet" href="/vendor/fede-semaforo/semaforo.css?v=48784470">
 
@@ -60,7 +60,8 @@ $acf = is_array($item['acf'] ?? null) ? $item['acf'] : [];
 $title = decode_html($item['title']['rendered'] ?? '');
 $summary = is_string($acf['documento_resumen'] ?? null) ? $acf['documento_resumen'] : '';
 $pdf = safe_url(is_array($acf['archivo_pdf'] ?? null) ? ($acf['archivo_pdf']['url'] ?? null) : ($acf['archivo_pdf'] ?? null));
-$cover = is_array($acf['imagen_tarjeta'] ?? null) ? $acf['imagen_tarjeta'] : null;
+$hasCover = in_array($tipo, COVER_TIPOS, true);   // comunicados have no image
+$cover = $hasCover && is_array($acf['imagen_tarjeta'] ?? null) ? $acf['imagen_tarjeta'] : null;
 $canonical = canonical_url($item, $tipo);
 $published = pub_date($item);
 
@@ -131,10 +132,12 @@ page_head([
   <main class="detalle" id="detalle" data-feed="detalle" data-slug="<?= e($item['slug']) ?>" data-ssr>
     <div class="container">
       <a href="/publicaciones/" class="detalle__back">← Volver a publicaciones</a>
-      <div class="detalle__header">
+      <div class="detalle__header<?= $hasCover ? '' : ' detalle__header--texto' ?>">
+<?php if ($hasCover): ?>
         <div class="detalle__cover">
           <?= cover_html($item, $tipo, '(max-width: 768px) 80vw, 340px', (string) ($cover['alt'] ?? ''), false) ?>
         </div>
+<?php endif; ?>
         <div class="detalle__intro">
           <?= meta_html($item, $tipo) ?>
           <h1 class="detalle__title"><?= e($title) ?></h1>

@@ -11,7 +11,11 @@ if ($path === '/publicacion.html') {
 }
 if ($path === '/publicaciones.html' || $path === '/publicaciones') $redirect('/publicaciones/');
 if ($path === '/index.html') $redirect('/');
+if ($path === '/la-comision.php' || $path === '/la-comision') $redirect('/la-comision/');
+if ($path === '/cien-preguntas.php' || $path === '/100-preguntas') $redirect('/100-preguntas/');
 if ($path === '/' ) { require __DIR__ . '/index.php'; return true; }
+if ($path === '/la-comision/') { require __DIR__ . '/la-comision.php'; return true; }
+if ($path === '/100-preguntas/') { require __DIR__ . '/cien-preguntas.php'; return true; }
 if ($path === '/publicaciones/') { require __DIR__ . '/publicaciones.php'; return true; }
 if (preg_match('#^/publicaciones/([^/]+)$#', $path, $m)) $redirect("/publicaciones/{$m[1]}/");
 if (preg_match('#^/publicaciones/([^/]+)/$#', $path, $m)) { $_GET['slug'] = $m[1]; require __DIR__ . '/publicacion.php'; return true; }

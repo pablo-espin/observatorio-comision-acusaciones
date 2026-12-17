@@ -17,6 +17,10 @@ const TIPOS = {
   comunicado: { cat: 'comunicado',           label: 'Comunicado', plural: 'comunicados' },
 };
 const ULTIMAS_LIMIT = 3;
+const ULTIMAS_TIPO  = 'comunicado';   // the home's "Últimas publicaciones" shows only comunicados
+const COVER_TIPOS   = ['boletin'];    // comunicados have no image: text-only cards and header
+// "100 preguntas sobre la Comisión": boletines with this tag (every boletín while the tag doesn't exist)
+const SERIE_TAG     = '100-preguntas';
 
 // ── Helpers ──
 async function wpFetch(path, params = {}) {
@@ -41,7 +45,7 @@ async function wpFetchAll(path, params = {}) {
 let termsPromise;
 function getTerms() {
   termsPromise ??= Promise.all([
-    wpFetch('tags', { slug: OBS_TAG, _fields: 'id' }),
+    wpFetch('tags', { slug: `${OBS_TAG},${SERIE_TAG}`, _fields: 'id,slug' }),
     wpFetch('categories', { slug: Object.values(TIPOS).map(t => t.cat).join(','), _fields: 'id,slug' }),
   ]).then(([tags, cats]) => {
     const catIds = {};
@@ -49,7 +53,8 @@ function getTerms() {
       const cat = cats.data.find(c => c.slug === t.cat);
       if (cat) catIds[tipo] = cat.id;
     });
-    return { tagId: tags.data[0]?.id, catIds };
+    const tagId = slug => tags.data.find(t => t.slug === slug)?.id;
+    return { tagId: tagId(OBS_TAG), serieTagId: tagId(SERIE_TAG), catIds };
   });
   return termsPromise;
 }
@@ -118,8 +123,12 @@ const detailURL = item => `/publicaciones/${encodeURIComponent(item.slug)}/`;
 const summaryObserver = 'ResizeObserver' in window ? new ResizeObserver(entries => {
   for (const { target: s } of entries) {
     const lh = parseFloat(getComputedStyle(s).lineHeight) || 21;
-    const n = String(Math.max(3, Math.floor((s.clientHeight + 2) / lh)));
+    const lines = Math.max(3, Math.floor((s.clientHeight + 2) / lh));
+    const n = String(lines);
     if (s.style.webkitLineClamp !== n) { s.style.webkitLineClamp = n; s.style.lineClamp = n; }
+    // The clamp doesn't hide the spare height below the last line, where the top of the next line would show
+    const spare = Math.max(0, s.clientHeight - lines * lh);
+    s.style.clipPath = spare > 0.5 ? `inset(0 0 ${spare}px 0)` : '';
   }
 }) : null;
 function fitSummaries(root) {
@@ -127,10 +136,12 @@ function fitSummaries(root) {
 }
 
 // ── Card template ──
+// Boletines get their cover; comunicados are text-only cards
 function pubCard(item, tipo, sizes) {
+  const cover = COVER_TIPOS.includes(tipo);
   return `
-    <a class="pub-card" href="${detailURL(item)}">
-      <div class="pub-card__cover">${coverHTML(item, tipo, sizes)}</div>
+    <a class="pub-card${cover ? '' : ' pub-card--texto'}" href="${detailURL(item)}">
+      ${cover ? `<div class="pub-card__cover">${coverHTML(item, tipo, sizes)}</div>` : ''}
       <div class="pub-card__body">
         ${metaHTML(item, tipo)}
         <h3 class="pub-card__title">${escapeHTML(decodeHTML(item.title?.rendered))}</h3>
@@ -139,10 +150,21 @@ function pubCard(item, tipo, sizes) {
     </a>`;
 }
 
+// Card of the "100 preguntas" series: cover and title only (no tag, date or summary)
+function serieCard(item, sizes) {
+  return `
+    <a class="pub-card pub-card--serie" href="${detailURL(item)}">
+      <div class="pub-card__cover">${coverHTML(item, 'boletin', sizes)}</div>
+      <div class="pub-card__body">
+        <h3 class="pub-card__title">${escapeHTML(decodeHTML(item.title?.rendered))}</h3>
+      </div>
+    </a>`;
+}
+
 const statusMsg = text => `<p class="feed-status" role="status">${escapeHTML(text)}</p>`;
 
 // Every tagged boletín and comunicado, newest first, each with its tipo attached
-const LIST_FIELDS = 'id,slug,date,categories,title,featured_media,acf.fecha_publicacion,acf.documento_resumen,acf.imagen_tarjeta';
+const LIST_FIELDS = 'id,slug,date,categories,tags,title,featured_media,acf.fecha_publicacion,acf.documento_resumen,acf.imagen_tarjeta';
 
 // The cover: the document's featured image (imagen destacada, the portrait cover that fits the 3:4 cover slots),
 // or acf.imagen_tarjeta when there is none. Images are looked up by ID in the media library and turned into the
@@ -194,7 +216,36 @@ async function loadDocs() {
     .sort((a, b) => byDateDesc(a.item, b.item));
 }
 
-// ── Home: últimas publicaciones ──
+// The boletines of "100 preguntas sobre la Comisión", in reading order: by the number in "Boletín N | …", then by date
+async function serieDocs(docs) {
+  const { serieTagId } = await getTerms();
+  const num = d => +(decodeHTML(d.item.title?.rendered).match(/Bolet[ií]n\s+(\d+)/u)?.[1] ?? Infinity);
+  return docs
+    .filter(d => d.tipo === 'boletin' && (!serieTagId || d.item.tags?.includes(serieTagId)))
+    .sort((a, b) => num(a) - num(b) || pubDate(a.item) - pubDate(b.item));
+}
+
+// ── Series grid (home section and its page) ──
+async function loadSerie(grid) {
+  if (grid.hasAttribute('data-ssr')) return fitSummaries(grid);
+  let serie;
+  try {
+    serie = await serieDocs(await loadDocs());
+  } catch (err) {
+    console.error(err);
+    grid.innerHTML = statusMsg('No pudimos cargar el contenido. Intente de nuevo más tarde.');
+    return;
+  }
+  const section = grid.closest('section[hidden]');
+  if (section && !serie.length) return;   // home: the section stays hidden
+  grid.innerHTML = serie.length
+    ? serie.map(d => serieCard(d.item, '(max-width: 480px) 90vw, (max-width: 768px) 45vw, 320px')).join('')
+    : statusMsg('Pronto publicaremos los boletines de esta serie.');
+  if (section) section.hidden = false;
+  fitSummaries(grid);
+}
+
+// ── Home: últimas publicaciones (comunicados only) ──
 async function loadUltimas(section) {
   if (section.hasAttribute('data-ssr')) {
     const carousel = section.querySelector('.carousel');
@@ -202,7 +253,7 @@ async function loadUltimas(section) {
     initCarousel(carousel);
     return;
   }
-  const docs = (await loadDocs()).slice(0, ULTIMAS_LIMIT);
+  const docs = (await loadDocs()).filter(d => d.tipo === ULTIMAS_TIPO).slice(0, ULTIMAS_LIMIT);
   if (!docs.length) return;
   const carousel = section.querySelector('.carousel');
   carousel.querySelector('.carousel__track').innerHTML =
@@ -426,10 +477,10 @@ async function loadDetalle(main) {
 
   container.innerHTML = `
     <a href="/publicaciones/" class="detalle__back">← Volver a publicaciones</a>
-    <div class="detalle__header">
-      <div class="detalle__cover">
+    <div class="detalle__header${COVER_TIPOS.includes(tipo) ? '' : ' detalle__header--texto'}">
+      ${COVER_TIPOS.includes(tipo) ? `<div class="detalle__cover">
         ${coverHTML(item, tipo, '(max-width: 768px) 80vw, 340px', acf.imagen_tarjeta?.alt)}
-      </div>
+      </div>` : ''}
       <div class="detalle__intro">
         ${metaHTML(item, tipo)}
         <h1 class="detalle__title">${escapeHTML(title)}</h1>
@@ -446,6 +497,8 @@ async function loadDetalle(main) {
 // ── Boot: each loader runs only if its container is on the page ──
 const ultimasSection = document.getElementById('ultimas-publicaciones');
 if (ultimasSection) loadUltimas(ultimasSection).catch(console.error);
+
+document.querySelectorAll('[data-feed="serie"]').forEach(grid => loadSerie(grid).catch(console.error));
 
 const repoGrids = document.querySelectorAll('[data-feed="repositorio"]');
 if (repoGrids.length) loadRepositorio(repoGrids);

@@ -6,6 +6,9 @@
 require_once __DIR__ . '/wp.php';
 
 const SITE_NAME   = 'Observatorio de la Comisión de Acusaciones';
+const SERIE_TITLE = '100 preguntas sobre la Comisión';
+// The Normograma is its own site. While this is empty, its menu item and the home button stay hidden.
+const NORMOGRAMA_URL = '';
 const DEFAULT_IMG = SITE_URL . '/img/observatorio-thumbnail.png';
 const FONTS_BASE  = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap';
 // The boletín body uses the weights of fedecolombia.org: Source Serif 4 also at 300 and 500 with italics
@@ -92,7 +95,7 @@ function page_head(array $p): void {
   <script type="application/ld+json"><?= json_encode($block, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endforeach; ?>
 
-  <link rel="stylesheet" href="/styles.css?v=26b05f43">
+  <link rel="stylesheet" href="/styles.css?v=0755711e">
 <?= $p['extra'] ?? '' ?>
 </head>
 <?php
@@ -110,7 +113,8 @@ function page_nav(): void { ?>
     <ul class="nav__menu" id="navMenu">
       <li><a href="/#datos-clave" class="nav__link">Datos clave</a></li>
       <li><a href="/#que-observamos" class="nav__link">Qué observamos</a></li>
-      <li><a href="/#la-comision" class="nav__link">La Comisión</a></li>
+      <li><a href="/la-comision/" class="nav__link">La Comisión</a></li>
+      <li><a href="/100-preguntas/" class="nav__link">100 preguntas</a></li>
       <li class="nav__dropdown">
         <button class="nav__link nav__dropdown-toggle" aria-expanded="false" aria-controls="navSubPublicaciones">Publicaciones</button>
         <ul class="nav__submenu" id="navSubPublicaciones">
@@ -118,6 +122,9 @@ function page_nav(): void { ?>
           <li><a href="/publicaciones/#comunicados" class="nav__sublink">Comunicados</a></li>
         </ul>
       </li>
+<?php if (NORMOGRAMA_URL): ?>
+      <li><a href="<?= e(NORMOGRAMA_URL) ?>" class="nav__link" target="_blank" rel="noopener">Normograma</a></li>
+<?php endif; ?>
       <li><a href="https://fedecolombia.org/" class="nav__link" target="_blank" rel="noopener noreferrer">Sobre nosotros</a></li>
     </ul>
   </nav>
@@ -141,9 +148,13 @@ function page_footer(): void { ?>
           <ul>
             <li><a href="/#datos-clave">Datos clave</a></li>
             <li><a href="/#que-observamos">Qué observamos</a></li>
-            <li><a href="/#la-comision">La Comisión</a></li>
+            <li><a href="/la-comision/">La Comisión</a></li>
+            <li><a href="/100-preguntas/">100 preguntas</a></li>
             <li><a href="/publicaciones/#boletines">Boletines</a></li>
             <li><a href="/publicaciones/#comunicados">Comunicados</a></li>
+<?php if (NORMOGRAMA_URL): ?>
+            <li><a href="<?= e(NORMOGRAMA_URL) ?>" target="_blank" rel="noopener">Normograma</a></li>
+<?php endif; ?>
             <li><a href="https://fedecolombia.org/" target="_blank" rel="noopener noreferrer">Sobre nosotros</a></li>
           </ul>
         </nav>
@@ -181,7 +192,7 @@ function page_footer(): void { ?>
   </footer>
 
   <script src="/script.js?v=43a5d052"></script>
-  <script src="/contenido.js?v=0c3a945e"></script>
+  <script src="/contenido.js?v=dbc1a345"></script>
 <?php
 }
 
@@ -223,15 +234,28 @@ function meta_html(array $item, string $tipo): string {
     </p>';
 }
 
+// Boletines get their cover; comunicados are text-only cards
 function pub_card(array $item, string $tipo, string $sizes): string {
   $summary = $item['acf']['documento_resumen'] ?? '';
+  $cover = in_array($tipo, COVER_TIPOS, true);
   return '
-    <a class="pub-card" href="' . e(detail_path($item)) . '">
-      <div class="pub-card__cover">' . cover_html($item, $tipo, $sizes) . '</div>
+    <a class="pub-card' . ($cover ? '' : ' pub-card--texto') . '" href="' . e(detail_path($item)) . '">
+      ' . ($cover ? '<div class="pub-card__cover">' . cover_html($item, $tipo, $sizes) . '</div>' : '') . '
       <div class="pub-card__body">
         ' . meta_html($item, $tipo) . '
         <h3 class="pub-card__title">' . e(decode_html($item['title']['rendered'] ?? '')) . '</h3>
         ' . ($summary ? '<p class="pub-card__summary">' . e($summary) . '</p>' : '') . '
+      </div>
+    </a>';
+}
+
+// Card of the "100 preguntas" series: cover and title only (no tag, date or summary)
+function serie_card(array $item, string $sizes): string {
+  return '
+    <a class="pub-card pub-card--serie" href="' . e(detail_path($item)) . '">
+      <div class="pub-card__cover">' . cover_html($item, 'boletin', $sizes) . '</div>
+      <div class="pub-card__body">
+        <h3 class="pub-card__title">' . e(decode_html($item['title']['rendered'] ?? '')) . '</h3>
       </div>
     </a>';
 }

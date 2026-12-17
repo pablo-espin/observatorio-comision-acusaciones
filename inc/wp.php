@@ -14,8 +14,13 @@ const TIPOS = [
   'comunicado' => ['cat' => 'comunicado',           'label' => 'Comunicado', 'plural' => 'comunicados'],
 ];
 const BODY_TIPOS    = ['boletin'];   // comunicados stay header-only
+const COVER_TIPOS   = ['boletin'];   // comunicados have no image: text-only cards and header
 const ULTIMAS_LIMIT = 3;
-const LIST_FIELDS   = 'id,slug,link,date,modified,categories,title,featured_media,acf.fecha_publicacion,acf.documento_resumen,acf.imagen_tarjeta';
+const ULTIMAS_TIPO  = 'comunicado';  // the home's "Últimas publicaciones" shows only comunicados
+// "100 preguntas sobre la Comisión": a one-off series of six boletines, with its own home section and page.
+// Boletines tagged SERIE_TAG belong to it. Until that tag exists in WordPress, every boletín counts as part of it.
+const SERIE_TAG     = '100-preguntas';
+const LIST_FIELDS   = 'id,slug,link,date,modified,categories,tags,title,featured_media,acf.fecha_publicacion,acf.documento_resumen,acf.imagen_tarjeta';
 
 // Answers from WordPress are kept on disk for a few minutes, so a visit doesn't wait on fedecolombia.org and a
 // burst of crawler requests doesn't hit it. When WordPress can't be reached, an older copy is used if there is one.
@@ -115,13 +120,25 @@ function wp_fetch_all(string $path, array $params = []): array {
 function wp_terms(): array {
   static $terms;
   if ($terms) return $terms;
-  $tags = wp_fetch('tags', ['slug' => OBS_TAG, '_fields' => 'id'])['data'];
+  $tags = wp_fetch('tags', ['slug' => OBS_TAG . ',' . SERIE_TAG, '_fields' => 'id,slug'])['data'];
   $cats = wp_fetch('categories', ['slug' => implode(',', array_column(TIPOS, 'cat')), '_fields' => 'id,slug'])['data'];
   $catIds = [];
   foreach (TIPOS as $tipo => $t) {
     foreach ($cats as $c) if ($c['slug'] === $t['cat']) $catIds[$tipo] = $c['id'];
   }
-  return $terms = ['tagId' => $tags[0]['id'] ?? null, 'catIds' => $catIds];
+  $tagIds = array_column($tags, 'id', 'slug');
+  return $terms = ['tagId' => $tagIds[OBS_TAG] ?? null, 'serieTagId' => $tagIds[SERIE_TAG] ?? null, 'catIds' => $catIds];
+}
+
+// The boletines of "100 preguntas sobre la Comisión", in reading order: by the number in "Boletín N | …", then
+// by date. Only the published ones; the rest appear as they're published.
+function serie_docs(array $docs): array {
+  $serieTagId = wp_terms()['serieTagId'];
+  $serie = array_values(array_filter($docs, fn($d) => $d['tipo'] === 'boletin'
+    && (!$serieTagId || in_array($serieTagId, $d['item']['tags'] ?? [], true))));
+  $num = fn($d) => preg_match('/Bolet[ií]n\s+(\d+)/u', decode_html($d['item']['title']['rendered'] ?? ''), $m) ? (int) $m[1] : PHP_INT_MAX;
+  usort($serie, fn($a, $b) => [$num($a), pub_date($a['item'])] <=> [$num($b), pub_date($b['item'])]);
+  return $serie;
 }
 
 function tipo_of(array $item, array $catIds): ?string {

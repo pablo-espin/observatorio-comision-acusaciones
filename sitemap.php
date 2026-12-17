@@ -14,7 +14,9 @@ try {
 
 $urls = [
   ['loc' => SITE_URL . '/', 'lastmod' => date('Y-m-d', filemtime(__DIR__ . '/index.php'))],
+  ['loc' => SITE_URL . '/100-preguntas/', 'lastmod' => ($serie = serie_docs($docs)) ? max(array_map(fn($d) => pub_date($d['item']), $serie))->format('Y-m-d') : null],
   ['loc' => SITE_URL . '/publicaciones/', 'lastmod' => $docs ? pub_date($docs[0]['item'])->format('Y-m-d') : null],
+  ['loc' => SITE_URL . '/la-comision/', 'lastmod' => date('Y-m-d', filemtime(__DIR__ . '/la-comision.php'))],
 ];
 foreach ($docs as $d) {
   if ($d['tipo'] !== 'boletin') continue;

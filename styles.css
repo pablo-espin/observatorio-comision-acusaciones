@@ -132,7 +132,7 @@ img { display: block; max-width: 100%; }
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 52px;
+  gap: 44px;
 }
 
 .nav__link {
@@ -196,7 +196,7 @@ img { display: block; max-width: 100%; }
   height: calc((var(--nav-h) - 1px) / 2 - 50%);
 }
 
-@media (hover: hover) and (min-width: 769px) {
+@media (hover: hover) and (min-width: 1201px) {
   .nav__dropdown:hover .nav__submenu { display: block; }
 }
 
@@ -504,7 +504,7 @@ img { display: block; max-width: 100%; }
    QUÉ OBSERVAMOS
 ───────────────────────────── */
 .que-observamos {
-  background: var(--light-grey);
+  background: var(--off-white);
   padding: 96px 24px 80px;
   display: flex;
   flex-direction: column;
@@ -942,16 +942,83 @@ img { display: block; max-width: 100%; }
 .carousel__btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #141414; }
 .carousel__btn:disabled { opacity: 0.35; cursor: default; }
 
+/* Text-only card (comunicados have no image) */
+.pub-card--texto .pub-card__body { padding-top: 22px; }
+.pub-card--texto .pub-card__summary { min-height: calc(5 * 1.5em); }
+
+/* Series card (100 preguntas): cover and title only */
+.pub-card--serie .pub-card__body { padding: 16px 20px 20px; }
+.pub-card--serie .pub-card__title { text-wrap: balance; }
+
 /* Home sections */
+.serie,
 .ultimas {
   padding: 96px 0 80px;
 }
+.serie { background: var(--off-white); }
+.ultimas { background: var(--light-grey); }
 
+.serie .container,
 .ultimas .container {
   display: flex;
   flex-direction: column;
   gap: 40px;
 }
+.serie .section-title { margin-bottom: -28px; }   /* subtitle sits close under the title */
+
+.serie__intro {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  max-width: 48ch;
+  margin-inline: auto;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Normograma: a framed box with a link to its own site */
+.normograma { padding: 96px 0; }
+.normograma__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  background: var(--white);
+  border: 1px solid var(--dark);
+  box-shadow: var(--shadow);
+  padding: clamp(32px, 5vw, 56px) clamp(24px, 6vw, 72px);
+  text-align: center;
+}
+.normograma__text {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--off-white);
+  background: var(--blue);
+  border: 1px solid var(--dark);
+  box-shadow: var(--shadow);
+  padding: 12px 22px;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn-primary::after { content: '↗'; }
+.btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #141414; }
+.btn-primary:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #141414; }
+
+/* La Comisión on its own page, under the fixed nav */
+.la-comision--pagina { display: block; padding-top: 24px; }
 
 /* ─────────────────────────────
    PÁGINA PUBLICACIONES
@@ -992,8 +1059,9 @@ img { display: block; max-width: 100%; }
   font-family: var(--serif);
   font-size: 1.05rem;
   line-height: 1.6;
-  max-width: 60ch;
+  max-width: 72ch;
 }
+.page-header__intro--wide { max-width: 88ch; }
 .page-header__jump {
   list-style: none;
   display: flex;
@@ -1073,6 +1141,8 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
 }
 .detalle__cover img { width: 100%; height: 100%; object-fit: cover; }
+/* Comunicados: no cover, the text takes the whole card */
+.detalle__header--texto { grid-template-columns: 1fr; }
 
 .detalle__intro {
   display: flex;
@@ -1367,32 +1437,16 @@ img { display: block; max-width: 100%; }
 }
 
 /* ─────────────────────────────
-   RESPONSIVE — TABLET (≤1100px)
+   RESPONSIVE — NAV
+   Seven menu items need about 1170px in one line, so the menu tightens up to 1440px and becomes the burger
+   menu at 1200px and below.
 ───────────────────────────── */
-@media (max-width: 1100px) {
-  .nav__menu { gap: 20px; }
+@media (max-width: 1440px) {
+  .nav__menu { gap: 24px; }
   .nav__link { font-size: 0.9rem; }
-
-
-  .decisiones__content { flex-direction: column; }
-  .decisiones__box { width: 100%; }
-
-  .datos-clave__grid { grid-template-columns: repeat(2, 1fr); }
-  .dato:nth-child(2) { border-right: none; }
-  .dato:nth-child(3) { border-top: 1px solid var(--grey); }
-  .dato:nth-child(4) { border-top: 1px solid var(--grey); border-right: none; }
-
-  .observar__inner { flex-direction: column; gap: 32px; text-align: center; }
-  .observar__title-group { align-items: center; }
-  .observar .section-label { text-align: center; }
-  .observar__title { text-align: center; }
-  .observar__text { flex: none; width: 100%; }
 }
 
-/* ─────────────────────────────
-   RESPONSIVE — MOBILE (≤768px)
-───────────────────────────── */
-@media (max-width: 768px) {
+@media (max-width: 1200px) {
   /* Nav */
   .nav { height: auto; flex-wrap: wrap; align-items: center; }
   .nav__burger { display: flex; }
@@ -1414,6 +1468,57 @@ img { display: block; max-width: 100%; }
     font-size: 1rem;
   }
 
+  /* Nav dropdown: shown as an indented list inside the burger menu */
+  .nav__dropdown-toggle {
+    display: flex;
+    width: 100%;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--light-grey);
+    font-size: 1rem;
+    text-align: left;
+  }
+  .nav__dropdown-toggle::after { display: none; }
+  .nav__submenu,
+  .nav__dropdown.open .nav__submenu {
+    display: block;
+    position: static;
+    min-width: 0;
+    border: none;
+    box-shadow: none;
+    background: none;
+    padding: 0;
+  }
+  .nav__dropdown::after { display: none; }
+  .nav__sublink {
+    padding: 10px 4px 10px 20px;
+    border-bottom: 1px solid var(--light-grey);
+    font-size: 0.95rem;
+  }
+}
+
+/* ─────────────────────────────
+   RESPONSIVE — TABLET (≤1100px)
+───────────────────────────── */
+@media (max-width: 1100px) {
+  .decisiones__content { flex-direction: column; }
+  .decisiones__box { width: 100%; }
+
+  .datos-clave__grid { grid-template-columns: repeat(2, 1fr); }
+  .dato:nth-child(2) { border-right: none; }
+  .dato:nth-child(3) { border-top: 1px solid var(--grey); }
+  .dato:nth-child(4) { border-top: 1px solid var(--grey); border-right: none; }
+
+  .observar__inner { flex-direction: column; gap: 32px; text-align: center; }
+  .observar__title-group { align-items: center; }
+  .observar .section-label { text-align: center; }
+  .observar__title { text-align: center; }
+  .observar__text { flex: none; width: 100%; }
+}
+
+/* ─────────────────────────────
+   RESPONSIVE — MOBILE (≤768px)
+───────────────────────────── */
+@media (max-width: 768px) {
   /* Hero */
   .intro__callout { margin-top: -40px; }
   .hero__logo-box { width: 300px; height: auto; }
@@ -1443,33 +1548,6 @@ img { display: block; max-width: 100%; }
   /* Members */
   .members-grid,
   .members-grid--mesa { grid-template-columns: 1fr; }
-
-  /* Nav dropdown: shown as an indented list inside the burger menu */
-  .nav__dropdown-toggle {
-    display: flex;
-    width: 100%;
-    padding: 12px 4px;
-    border-bottom: 1px solid var(--light-grey);
-    font-size: 1rem;
-    text-align: left;
-  }
-  .nav__dropdown-toggle::after { display: none; }
-  .nav__submenu,
-  .nav__dropdown.open .nav__submenu {
-    display: block;
-    position: static;
-    min-width: 0;
-    border: none;
-    box-shadow: none;
-    background: none;
-    padding: 0;
-  }
-  .nav__dropdown::after { display: none; }
-  .nav__sublink {
-    padding: 10px 4px 10px 20px;
-    border-bottom: 1px solid var(--light-grey);
-    font-size: 0.95rem;
-  }
 
   /* Carousels: one card plus a peek of the next */
   .carousel__track { grid-auto-columns: 78%; }
