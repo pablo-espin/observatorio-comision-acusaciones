@@ -2,6 +2,10 @@
 // Boletines and comunicados are Documentos on fedecolombia.org. The tag
 // "Comisión de Investigación y Acusación" decides what shows here; the category
 // decides whether it's a boletín or a comunicado.
+//
+// The PHP pages print this content on the server (inc/wp.php, inc/plantilla.php) and mark the container with
+// data-ssr. Then this script only adds behaviour (carousel, summary fitting, the boletín index and popovers).
+// Without data-ssr (WordPress was unreachable from the server), it fetches and renders in the browser as before.
 
 // Use https://staging.fedecolombia.org/wp-json/wp/v2 to test against staging
 const WP_API = 'https://fedecolombia.org/wp-json/wp/v2';
@@ -107,7 +111,7 @@ function metaHTML(item, tipo) {
     </p>`;
 }
 
-const detailURL = item => `publicacion.html?slug=${encodeURIComponent(item.slug)}`;
+const detailURL = item => `/publicaciones/${encodeURIComponent(item.slug)}/`;
 
 // Each card's summary shows as many whole lines as fit in its card (at least three), recalculated when the
 // cards change size. See .pub-card__summary in styles.css.
@@ -192,6 +196,12 @@ async function loadDocs() {
 
 // ── Home: últimas publicaciones ──
 async function loadUltimas(section) {
+  if (section.hasAttribute('data-ssr')) {
+    const carousel = section.querySelector('.carousel');
+    fitSummaries(carousel);
+    initCarousel(carousel);
+    return;
+  }
   const docs = (await loadDocs()).slice(0, ULTIMAS_LIMIT);
   if (!docs.length) return;
   const carousel = section.querySelector('.carousel');
@@ -204,6 +214,10 @@ async function loadUltimas(section) {
 
 // ── Publicaciones page: one fetch, split into the two sections ──
 async function loadRepositorio(grids) {
+  if ([...grids].every(g => g.hasAttribute('data-ssr'))) {
+    grids.forEach(fitSummaries);
+    return;
+  }
   let docs;
   try {
     docs = await loadDocs();
@@ -232,7 +246,7 @@ async function loadRepositorio(grids) {
 // plugin's own front-end script, unmodified) builds the index and popovers once the body is in the page.
 // fedecolombia.org itself shows only the summary and PDF for these documents.
 const BODY_TIPOS   = ['boletin'];   // comunicados stay header-only
-const SEM_SCRIPT   = 'vendor/fede-semaforo/semaforo.js';
+const SEM_SCRIPT   = '/vendor/fede-semaforo/semaforo.js?v=c438c99b';
 const GLOSSARY_URL = 'https://fedecolombia.org/glosario/';
 const SEM_I18N = {
   index: 'Índice', openIndex: 'Abrir índice', closeIndex: 'Cerrar índice', close: 'Cerrar',
@@ -345,14 +359,19 @@ async function renderCuerpo(main, html) {
   }
   sem.querySelector('.fede-sem-body').append(...content.childNodes);
   main.append(section);
+  await startCuerpo(sem, await glossaryTerms(sem));
+}
 
+// Index, popovers and the rest of the body's behaviour, once the body is in the page (printed by the server or
+// rendered above).
+async function startCuerpo(sem, terms) {
   // The sticky index and bar sit under the fixed nav, whose height changes with the screen width.
   const nav = document.getElementById('nav');
   if (nav) {
     new ResizeObserver(() => document.documentElement.style.setProperty('--nav-real', `${nav.offsetHeight}px`)).observe(nav);
   }
 
-  window.FEDE_SEM = { i18n: SEM_I18N, terms: await glossaryTerms(sem), glossaryUrl: GLOSSARY_URL };
+  window.FEDE_SEM = { i18n: SEM_I18N, terms, glossaryUrl: GLOSSARY_URL };
   await loadScript(SEM_SCRIPT);
 
   // The script gives headings their ids; a shared link to a section can only land now.
@@ -362,12 +381,21 @@ async function renderCuerpo(main, html) {
 // ── Detail page ──
 // Header card for every document: cover, meta, title, summary and PDF. Boletines add their body below.
 async function loadDetalle(main) {
+  if (main.hasAttribute('data-ssr')) {
+    const sem = main.querySelector('.fede-sem');
+    if (sem) {
+      let terms = {};
+      try { terms = JSON.parse(document.getElementById('fede-sem-terms')?.textContent || '{}'); } catch {}
+      startCuerpo(sem, terms).catch(console.error);
+    }
+    return;
+  }
   const container = main.querySelector('.container');
-  const slug = new URLSearchParams(location.search).get('slug');
+  const slug = main.dataset.slug || new URLSearchParams(location.search).get('slug');
   const notFound = () => {
     container.innerHTML = `
       ${statusMsg('No encontramos esta publicación.')}
-      <a href="publicaciones.html" class="link-more">Ver todas las publicaciones</a>`;
+      <a href="/publicaciones/" class="link-more">Ver todas las publicaciones</a>`;
   };
   if (!slug) return notFound();
 
@@ -397,7 +425,7 @@ async function loadDetalle(main) {
   document.title = `${title} - Observatorio de la Comisión de Acusaciones`;
 
   container.innerHTML = `
-    <a href="publicaciones.html" class="detalle__back">← Volver a publicaciones</a>
+    <a href="/publicaciones/" class="detalle__back">← Volver a publicaciones</a>
     <div class="detalle__header">
       <div class="detalle__cover">
         ${coverHTML(item, tipo, '(max-width: 768px) 80vw, 340px', acf.imagen_tarjeta?.alt)}

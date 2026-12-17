@@ -1,77 +1,29 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
+<?php
+// Home: /. The "Últimas publicaciones" carousel is printed on the server from WordPress; the rest is static.
+require __DIR__ . '/inc/plantilla.php';
 
-    <!-- Google tag (gtag.js): only on the live domain, so previews and local tests aren't counted -->
-  <script>
-    if (location.hostname === 'observatoriocomision.fedecolombia.org') {
-      const gtagScript = document.createElement('script');
-      gtagScript.async = true;
-      gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-76JD3PP0E9';
-      document.head.appendChild(gtagScript);
+try {
+  $ultimas = array_slice(load_docs(), 0, ULTIMAS_LIMIT);
+} catch (Throwable $e) {
+  $ultimas = null;   // WordPress unreachable and nothing cached: contenido.js tries again in the browser
+}
 
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { dataLayer.push(arguments); };
-      gtag('js', new Date());
-      gtag('config', 'G-76JD3PP0E9');
-    }
-  </script>
-
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Observatorio de la Comisión de Acusaciones - Fundación para el Estado de Derecho</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap" rel="stylesheet">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="favicon.ico" sizes="32x32">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="description" content="Observatorio independiente orientado a recopilar, analizar y divulgar información verificable sobre el funcionamiento de la Comisión de Acusaciones. Un proyecto de la Fundación para el Estado de Derecho.">
-
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://observatoriocomision.fedecolombia.org/">
-  <meta property="og:title" content="Observatorio de la Comisión de Acusaciones">
-  <meta property="og:description" content="Transparencia, trazabilidad y rendición de cuentas sobre la Comisión de Investigación y Acusación. Un proyecto de la Fundación para el Estado de Derecho.">
-  <meta property="og:image" content="https://observatoriocomision.fedecolombia.org/img/observatorio-thumbnail.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:locale" content="es_CO">
-  <meta property="og:site_name" content="Observatorio de la Comisión de Acusaciones">
-
-  <!-- Twitter / X -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="https://observatoriocomision.fedecolombia.org/">
-  <meta name="twitter:title" content="Observatorio de la Comisión de Acusaciones">
-  <meta name="twitter:description" content="Transparencia, trazabilidad y rendición de cuentas sobre la Comisión de Investigación y Acusación. Un proyecto de la Fundación para el Estado de Derecho.">
-  <meta name="twitter:image" content="https://observatoriocomision.fedecolombia.org/img/observatorio-thumbnail.png">
-
-  <link rel="stylesheet" href="styles.css">
-</head>
+page_head([
+  'title' => 'Observatorio de la Comisión de Acusaciones - Fundación para el Estado de Derecho',
+  'description' => 'Observatorio independiente orientado a recopilar, analizar y divulgar información verificable sobre el funcionamiento de la Comisión de Acusaciones. Un proyecto de la Fundación para el Estado de Derecho.',
+  'canonical' => SITE_URL . '/',
+  'og_title' => 'Observatorio de la Comisión de Acusaciones',
+  'og_description' => 'Transparencia, trazabilidad y rendición de cuentas sobre la Comisión de Investigación y Acusación. Un proyecto de la Fundación para el Estado de Derecho.',
+  'jsonld' => [
+    '@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => SITE_NAME, 'url' => SITE_URL . '/',
+    'inLanguage' => 'es-CO', 'publisher' => org_ld(),
+    'description' => 'Observatorio independiente que recopila, analiza y divulga información verificable sobre la Comisión de Investigación y Acusación de la Cámara de Representantes de Colombia.',
+  ],
+]);
+?>
 <body>
 
-  <!-- NAV -->
-  <nav class="nav" id="nav">
-    <a href="#" class="nav__logo-link">
-      <img src="img/logo-observatorio.svg" alt="Observatorio de la Comisión de Acusaciones" class="nav__logo-box">
-    </a>
-    <button class="nav__burger" id="navBurger" aria-label="Abrir menú">
-      <span></span><span></span><span></span>
-    </button>
-    <ul class="nav__menu" id="navMenu">
-      <li><a href="#datos-clave" class="nav__link">Datos clave</a></li>
-      <li><a href="#que-observamos" class="nav__link">Qué observamos</a></li>
-      <li><a href="#la-comision" class="nav__link">La Comisión</a></li>
-      <li class="nav__dropdown">
-        <button class="nav__link nav__dropdown-toggle" aria-expanded="false" aria-controls="navSubPublicaciones">Publicaciones</button>
-        <ul class="nav__submenu" id="navSubPublicaciones">
-          <li><a href="publicaciones.html#boletines" class="nav__sublink">Boletines</a></li>
-          <li><a href="publicaciones.html#comunicados" class="nav__sublink">Comunicados</a></li>
-        </ul>
-      </li>
-      <li><a href="https://fedecolombia.org/" class="nav__link" target="_blank" rel="noopener noreferrer">Sobre nosotros</a></li>
-    </ul>
-  </nav>
+<?php page_nav(); ?>
 
   <!-- HERO -->
   <section class="hero" id="hero">
@@ -122,18 +74,18 @@
     </div>
   </section>
 
-  <!-- ÚLTIMAS PUBLICACIONES (from WordPress; hidden until loaded) -->
-  <section class="ultimas" id="ultimas-publicaciones" hidden>
+  <!-- ÚLTIMAS PUBLICACIONES (from WordPress, printed on the server; hidden when there is nothing to show) -->
+  <section class="ultimas" id="ultimas-publicaciones"<?= $ultimas ? ' data-ssr' : ' hidden' ?>>
     <div class="container">
       <h2 class="section-title">Últimas publicaciones</h2>
       <div class="carousel" data-feed="ultimas-publicaciones">
-        <div class="carousel__track"></div>
+        <div class="carousel__track"><?php foreach ($ultimas ?? [] as $d) echo pub_card($d['item'], $d['tipo'], '(max-width: 768px) 80vw, 320px'); ?></div>
         <div class="carousel__controls">
           <button class="carousel__btn carousel__btn--prev" aria-label="Anterior">←</button>
           <button class="carousel__btn carousel__btn--next" aria-label="Siguiente">→</button>
         </div>
       </div>
-      <a href="publicaciones.html" class="link-more">Ver todas las publicaciones</a>
+      <a href="/publicaciones/" class="link-more">Ver todas las publicaciones</a>
     </div>
   </section>
 
@@ -547,62 +499,6 @@
     </div>
   </section>
 
-  <!-- FOOTER -->
-  <footer class="footer" id="footer">
-    <div class="container">
-
-      <div class="footer__inner">
-
-        <div class="footer__left">
-          <img src="img/logo-observatorio.svg" alt="Observatorio de la Comisión de Acusaciones" class="footer__obs-logo">
-          <p class="footer__tagline">Transparencia, trazabilidad y rendición de cuentas sobre la Comisión de Investigación y Acusación.</p>
-        </div>
-
-        <nav class="footer__nav">
-          <p class="footer__label">Explorar</p>
-          <ul>
-            <li><a href="#datos-clave">Datos clave</a></li>
-            <li><a href="#que-observamos">Qué observamos</a></li>
-            <li><a href="#la-comision">La Comisión</a></li>
-            <li><a href="publicaciones.html#boletines">Boletines</a></li>
-            <li><a href="publicaciones.html#comunicados">Comunicados</a></li>
-            <li><a href="https://fedecolombia.org/" target="_blank" rel="noopener noreferrer">Sobre nosotros</a></li>
-          </ul>
-        </nav>
-
-        <div class="footer__right">
-          <p class="footer__label">Un proyecto de</p>
-          <a href="https://fedecolombia.org/" target="_blank" rel="noopener">
-            <img src="img/logo-fede-blanco.png" alt="Fundación para el Estado de Derecho" class="footer__fede-logo">
-          </a>
-          <div class="footer__social">
-            <a href="https://x.com/fede_colombia_" target="_blank" rel="noopener" aria-label="X">
-              <img src="img/x-logo.svg" alt="X">
-            </a>
-            <a href="https://www.instagram.com/fedecolombiaoficial/" target="_blank" rel="noopener" aria-label="Instagram">
-              <img src="img/Instagram-logo.svg" alt="Instagram">
-            </a>
-            <a href="https://www.tiktok.com/@fedecolombiaoficial" target="_blank" rel="noopener" aria-label="TikTok">
-              <img src="img/tiktok-logo.svg" alt="TikTok">
-            </a>
-            <a href="https://www.linkedin.com/company/fede-colombia/posts/?feedView=all" target="_blank" rel="noopener" aria-label="LinkedIn">
-              <img src="img/linkedin-logo.svg" alt="LinkedIn">
-            </a>
-          </div>
-          <p class="footer__contact"><a href="mailto:notificaciones@fedecolombia.org">notificaciones@fedecolombia.org</a></p>
-        </div>
-
-      </div>
-
-      <div class="footer__bottom">
-        <p>2026. Observatorio de la Comisión de Acusaciones</p>
-        <p>Fundación para el Estado de Derecho</p>
-      </div>
-
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
-  <script src="contenido.js"></script>
+<?php page_footer(); ?>
 </body>
 </html>

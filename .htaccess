@@ -1,0 +1,30 @@
+# Observatorio de la Comisión de Acusaciones (Hostinger, LiteSpeed/Apache)
+DirectoryIndex index.php
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# Internal files are not served
+RewriteRule ^(inc|cache|tools)(/|$) - [F,L]
+RewriteRule ^router\.php$ - [F,L]
+
+# Old addresses (before the PHP pages) go to the new ones, so existing links and search results keep working
+RewriteCond %{QUERY_STRING} (?:^|&)slug=([^&]+)
+RewriteRule ^publicacion\.html$ /publicaciones/%1/? [R=301,L,NE]
+RewriteRule ^publicacion\.html$ /publicaciones/ [R=301,L]
+RewriteRule ^publicaciones\.html$ /publicaciones/ [R=301,L]
+RewriteCond %{THE_REQUEST} \s/index\.(html|php)[\s?]
+RewriteRule ^index\.(html|php)$ / [R=301,L]
+RewriteCond %{THE_REQUEST} \s/(publicaciones?)\.php[\s?]
+RewriteRule ^publicaciones?\.php$ /publicaciones/ [R=301,L]
+
+# Clean addresses
+RewriteRule ^publicaciones$ /publicaciones/ [R=301,L]
+RewriteRule ^publicaciones/$ publicaciones.php [L]
+RewriteRule ^publicaciones/([^/]+)$ /publicaciones/$1/ [R=301,L]
+RewriteRule ^publicaciones/([^/]+)/$ publicacion.php?slug=$1 [L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^llms\.txt$ llms.php [L]
+</IfModule>

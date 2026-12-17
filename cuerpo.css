@@ -83,6 +83,12 @@
 .fede-sem .fede-sem-body .wp-element-button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #141414; }
 .fede-sem .fede-sem-body .is-style-outline > .wp-element-button { color: var(--dark); background: var(--white); }
 
+/* 3b. Tables with 4+ columns, stacked on phones: the plugin sets "background: none" on them (semaforo.css, the
+   @container (max-width: 640px) block) although its own comment says the table stays one white box. Invisible on
+   fedecolombia.org's white page, but on the Observatorio's grey page they lost their white box. The extra
+   ".fede-sem" outranks the plugin's rule, which loads later. */
+.fede-sem .fede-sem-body .wp-block-table.is-style-fede table:has(tr > :nth-child(4)) { background: var(--fs-surface); }
+
 /* 4. Separation from the header card above */
 .detalle__cuerpo { border-top: 1px solid var(--light-grey); }
 
@@ -99,4 +105,14 @@
     max-height: none;
     padding-top: 72px;
   }
+
+  /* 5. Easier reading on phones and tablets (user, 2026-12-17).
+     fedecolombia.org's body text is Light (300) at a fluid size (clamp 14px…20px), ~14px on a phone, which reads
+     too thin there. The Observatorio uses Regular (400) at 1rem. Text with its own size or weight (headings,
+     normas lines, bold at 500) is unaffected. */
+  .fede-sem .fede-sem-body { font-size: 1rem; font-weight: 400; }
+  /* A little more room at the sides than the plugin's 16px. "section." outranks the plugin's
+     ".fede-sem.no-index .fede-sem-layout", which loads later. */
+  section.detalle__cuerpo .fede-sem .fede-sem-layout { padding: 0 24px; }
+  section.detalle__cuerpo .fede-sem .fede-sem-top { margin-left: 24px; margin-right: 24px; }
 }

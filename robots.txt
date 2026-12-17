@@ -1,0 +1,8 @@
+# Search engines and AI crawlers are welcome to read every public page.
+User-agent: *
+Allow: /
+Disallow: /inc/
+Disallow: /cache/
+Disallow: /tools/
+
+Sitemap: https://observatoriocomision.fedecolombia.org/sitemap.xml
